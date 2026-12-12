@@ -51,6 +51,34 @@ h1{font-size:34px;line-height:40px}h2{font-size:20px}
 .lib svg{color:var(--accent)}
 .lib b{font-size:16px;font-weight:600}
 </style>
+<style>
+.seg{display:flex;flex-direction:column;gap:8px}
+.seg button{min-height:56px;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:0 16px;display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:500}
+.seg small{font-size:12px;font-weight:400;color:var(--muted)}
+.seg button[aria-pressed="true"]{border:2px solid var(--accent);color:var(--accent)}
+.seg.row{flex-direction:row}.seg.row button{flex:1;justify-content:center}
+#v-start{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+</style>
+<section class="view" id="v-start" hidden>
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <span class="lbl">Velkommen til Klar</span>
+    <h1>Hvem skal spille?</h1>
+  </header>
+  <div class="seg" id="segWho">
+    <button data-v="voksen">Voksen<small>Alle øvelser, højeste loft</small></button>
+    <button data-v="stor">Barn 10–12 år<small>Tabeller og kortere ord</small></button>
+    <button data-v="lille">Barn 7–9 år<small>Plus, minus og nemme ord</small></button>
+  </div>
+  <h2>Hvor vil du starte?</h2>
+  <div class="seg row" id="segStart">
+    <button data-v="let">Let</button>
+    <button data-v="mellem">Mellem</button>
+    <button data-v="svaer">Svær</button>
+  </div>
+  <p style="margin:0;font-size:13px;line-height:20px;color:var(--muted)">Niveauet tilpasser sig, mens du spiller, og du kan altid ændre det under Fremgang.</p>
+  <button class="pill" id="startOk" style="margin-top:auto">Kom i gang</button>
+</section>
+
 <section class="view" id="v-hjem">
   <header style="display:flex;flex-direction:column;gap:6px">
     <span class="lbl" id="dato">&nbsp;</span>
@@ -90,6 +118,7 @@ h1{font-size:34px;line-height:40px}h2{font-size:20px}
 .cell.bad{background:transparent;border:2px solid var(--ink)}
 .slots{display:flex;gap:5px;justify-content:center}
 .slot{flex:1;max-width:44px;height:52px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.slots.long{gap:3px}.slots.long .slot{font-size:17px;height:46px;border-radius:8px}
 .slot.empty{border:1.5px dashed var(--accent);background:transparent}
 .slot.fix{background:transparent;border-color:transparent;border-bottom:2px solid var(--ink);border-radius:0}
 .slots.ok .slot{color:var(--accent);border-color:var(--accent)}
@@ -140,7 +169,8 @@ h1{font-size:34px;line-height:40px}h2{font-size:20px}
 .week .today{color:var(--ink);font-weight:600}.week .today.done i{background:var(--accent);border-color:var(--accent)}
 .week .today i{border-color:var(--accent)}
 .lv{display:flex;flex-direction:column;gap:8px}
-.lv div:first-child{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:500}
+.lv div:first-child{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}.lv div:first-child span{flex:1}
+.stp{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:20px}.stp:disabled{opacity:.3}
 .lv small{font-size:12px;font-weight:400;color:var(--muted)}
 </style>
 <section class="view" id="v-resultat" hidden>
@@ -168,8 +198,9 @@ h1{font-size:34px;line-height:40px}h2{font-size:20px}
   </div>
   <div style="display:flex;flex-direction:column;gap:18px">
     <h2>Niveau pr. øvelse</h2>
-    <div id="niveauer" style="display:flex;flex-direction:column;gap:18px"></div>
+    <div id="niveauer" style="display:flex;flex-direction:column;gap:14px"></div>
   </div>
+  <button class="ghost" id="skift" style="border:1px solid var(--line);border-radius:24px">Skift spiller og startniveau</button>
 </section>
 
 <style>
@@ -192,10 +223,10 @@ var $=function(id){return document.getElementById(id)};
 var GAMES={
   moenster:{navn:'Mønster',omr:'Hukommelse',runder:5,max:10,titel:'Husk mønstret.'},
   raekke:{navn:'Rækkefølge',omr:'Hukommelse',runder:4,max:10,titel:'Husk rækkefølgen.'},
-  anagram:{navn:'Anagram',omr:'Ord',runder:5,max:5,titel:'Saml ordet.'},
-  findord:{navn:'Find ordet',omr:'Ord',runder:5,max:5,titel:'Hvilket ord er det?'},
-  talraekke:{navn:'Talrækker',omr:'Tal',runder:6,max:8,titel:'Hvad er det næste tal?'},
-  hoved:{navn:'Hovedregning',omr:'Tal',runder:6,max:8,titel:'Regn i hovedet.'},
+  anagram:{navn:'Anagram',omr:'Ord',runder:5,max:7,titel:'Saml ordet.'},
+  findord:{navn:'Find ordet',omr:'Ord',runder:5,max:7,titel:'Hvilket ord er det?'},
+  talraekke:{navn:'Talrækker',omr:'Tal',runder:6,max:10,titel:'Hvad er det næste tal?'},
+  hoved:{navn:'Hovedregning',omr:'Tal',runder:6,max:10,titel:'Regn i hovedet.'},
   gitter:{navn:'Logisk gitter',omr:'Logik',runder:2,max:8,titel:'Udfyld gitteret.'}
 };
 var IDS=Object.keys(GAMES);
@@ -205,17 +236,34 @@ var ORD={
   Mad:'BRØD ÆBLE JORDBÆR KARTOFFEL GULEROD RUGBRØD KANEL HONNING CHOKOLADE SUPPE PANDEKAGE AGURK TOMAT HVIDLØG',
   Hjem:'STOL BORD LAMPE VINDUE SPEJL REOL GARDIN SOFA KØLESKAB TRAPPE HYLDE DYNE NØGLE SKUFFE TÆPPE',
   Rejse:'KUFFERT BILLET LUFTHAVN KOMPAS LANDKORT CYKEL FÆRGE STATION GRÆNSE EVENTYR TELT RYGSÆK HAVN',
-  Viden:'BIBLIOTEK PLANET GALAKSE ATOM FORMEL HISTORIE SPROG ORDBOG TELESKOP MIKROSKOP LIGNING MUSIK MALERI GÅDE LABYRINT'
+  Viden:'BIBLIOTEK PLANET GALAKSE ATOM FORMEL HISTORIE SPROG ORDBOG TELESKOP MIKROSKOP LIGNING MUSIK MALERI GÅDE LABYRINT VIDENSKAB ARKITEKTUR FILOSOFI MATEMATIK ASTRONOMI GEOGRAFI LITTERATUR EKSPERIMENT OPFINDELSE',
+  Begreber:'SAMMENHÆNG UAFHÆNGIG OPDAGELSE NYSGERRIG TÅLMODIGHED FÆLLESSKAB BÆREDYGTIG ERINDRING FORVANDLING HEMMELIGHED UDFORDRING OPMÆRKSOM KÆRLIGHED FORSTÅELSE BEGEJSTRING FORELSKELSE HUKOMMELSE SPÆNDING'
 };
-var WORDS=[];Object.keys(ORD).forEach(function(k){ORD[k].split(' ').forEach(function(w){WORDS.push({w:w,k:k})})});
-var LEN=[[4,5],[5,6],[6,7],[7,8],[8,10]];
+var ORD_BARN={
+  Dyr:'HUND GRIS HEST FUGL FISK BJØRN LØVE TIGER KANIN GIRAF KYLLING',
+  Mad:'ÆBLE BRØD MÆLK KAGE PIZZA SUPPE BANAN PÆRE SAFT BOLLE SLIK FROKOST',
+  Hjem:'STOL BORD SENG LAMPE SOFA TAND',
+  Leg:'BOLD DUKKE CYKEL LEGO SPIL GYNGE SANG DANS',
+  Natur:'MÅNE SKOV BLAD REGN BLOMST STEN STRAND HIMMEL STJERNE',
+  Skole:'TASKE BLYANT PENAL LÆRER TAVLE KLASSE',
+  'Familie og tid':'SØSTER MORMOR FAMILIE FERIE VINTER SOMMER'
+};
+var EXTRA='SLOT LOTS SLIP SAND SENT BROD GULE LUGE VALSE ANKEL PALME REGNE GERNE PLANTE'.split(' ');
+function wl(src){var o=[];Object.keys(src).forEach(function(k){src[k].split(' ').forEach(function(w){o.push({w:w,k:k})})});return o}
+var WORDS=wl(ORD),WORDS_BARN=wl(ORD_BARN);
+var LEN={voksen:[[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11]],stor:[[4,4],[4,5],[5,6],[6,7],[7,8]],lille:[[4,4],[4,5],[5,5],[5,6],[6,7]]};
+var KMAX={anagram:5,findord:5,talraekke:8,hoved:8};
+function who(){return S.profile?S.profile.who:'voksen'}
+function kid(){return who()!=='voksen'}
+function maxLvl(id){return kid()&&KMAX[id]?KMAX[id]:GAMES[id].max}
+function runder(id){var r=GAMES[id].runder;return kid()?Math.max(2,Math.ceil(r*0.6)):r}
 var ALFA='ABDEFGHIKLMNOPRSTUVÆØÅ';
 
 /* ---------- lagring ---------- */
-var KEY='klar.v1',S={levels:{},days:{}};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){S.levels=p.levels||{};S.days=p.days||{}}}}catch(e){}
+var KEY='klar.v1',S={levels:{},days:{},profile:null};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){S.levels=p.levels||{};S.days=p.days||{};if(p.profile&&p.profile.who)S.profile=p.profile}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function lvl(id){var v=S.levels[id]|0;return Math.min(GAMES[id].max,Math.max(1,v||1))}
+function lvl(id){var v=S.levels[id]|0;return Math.min(maxLvl(id),Math.max(1,v||1))}
 function dkey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function today(){return dkey(new Date())}
 function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x}
@@ -227,19 +275,42 @@ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 function sortKey(w){return w.split('').sort().join('')}
 
 /* ---------- visninger ---------- */
-var VIEWS=['hjem','spil','resultat','fremgang'];
+var VIEWS=['start','hjem','spil','resultat','fremgang'];
 function show(v){
   VIEWS.forEach(function(n){$('v-'+n).hidden=n!==v});
-  $('nav').hidden=(v==='spil'||v==='resultat');
+  $('nav').hidden=(v==='spil'||v==='resultat'||v==='start');
   [].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.go===v)});
   window.scrollTo(0,0);
 }
 function route(){
   var h=(location.hash||'').replace('#','');
   token++;ses=null;
-  if(h==='fremgang'){renderFremgang();show('fremgang')}else{renderHjem();show('hjem')}
+  if(!S.profile||h==='profil'){renderStart();show('start')}
+  else if(h==='fremgang'){renderFremgang();show('fremgang')}else{renderHjem();show('hjem')}
 }
 function go(h){if((location.hash||'#hjem')==='#'+h)route();else location.hash=h}
+
+/* ---------- start ---------- */
+var valg={who:'voksen',start:'mellem'};
+function segPaint(){
+  [['segWho','who'],['segStart','start']].forEach(function(p){
+    [].forEach.call($(p[0]).querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.v===valg[p[1]]?'true':'false')});
+  });
+}
+[['segWho','who'],['segStart','start']].forEach(function(p){
+  [].forEach.call($(p[0]).querySelectorAll('button'),function(b){b.onclick=function(){valg[p[1]]=b.dataset.v;segPaint()}});
+});
+function renderStart(){if(S.profile){valg.who=S.profile.who;valg.start=S.profile.start||'mellem'}segPaint()}
+$('startOk').onclick=function(){
+  var had=!!S.profile;S.profile={who:valg.who,start:valg.start};
+  var f=valg.start==='let'?0:valg.start==='mellem'?(kid()?0.3:0.4):(kid()?0.5:0.7);
+  IDS.forEach(function(id){
+    var m=maxLvl(id),st=Math.max(1,Math.round(m*f)),cur=S.levels[id]|0;
+    S.levels[id]=had?st:Math.min(m,Math.max(cur||1,st));
+  });
+  save();go('hjem');
+};
+$('skift').onclick=function(){go('profil')};
 
 /* ---------- hjem ---------- */
 var AREAS=[['moenster','raekke'],['anagram','findord'],['talraekke','hoved'],['gitter']];
@@ -279,24 +350,24 @@ function start(id,queue){
   show('spil');nextRound();
 }
 function nextRound(){
-  var g=GAMES[ses.id];
-  $('frem').style.width=(ses.round/g.runder*100)+'%';
-  $('taeller').textContent=(ses.round+1)+' af '+g.runder;
+  var R=runder(ses.id);
+  $('frem').style.width=(ses.round/R*100)+'%';
+  $('taeller').textContent=(ses.round+1)+' af '+R;
   $('spil').textContent='';$('spilFod').textContent='';
   ROUND[ses.id]();
 }
 function endRound(ok){
   if(ok)ses.ok++;ses.round++;
-  if(ses.round<GAMES[ses.id].runder)nextRound();else finish();
+  if(ses.round<runder(ses.id))nextRound();else finish();
 }
 function videre(ok,label){
   var b=el('button','pill',label||'Videre');b.onclick=function(){endRound(ok)};
   $('spilFod').textContent='';$('spilFod').appendChild(b);b.focus();
 }
 function finish(){
-  var g=GAMES[ses.id],secs=Math.round((Date.now()-ses.t0)/1000),ratio=ses.ok/g.runder;
+  var g=GAMES[ses.id],R=runder(ses.id),M=maxLvl(ses.id),secs=Math.round((Date.now()-ses.t0)/1000),ratio=ses.ok/R;
   var old=ses.level,ny=old;
-  if(ratio>=0.8)ny=Math.min(g.max,old+1);else if(ratio<=0.4)ny=Math.max(1,old-1);
+  if(ratio===1)ny=Math.min(M,old+2);else if(ratio>=0.8)ny=Math.min(M,old+1);else if(ratio<=0.4&&!kid())ny=Math.max(1,old-1);
   S.levels[ses.id]=ny;
   var k=today(),d=S.days[k]||(S.days[k]={done:[],secs:0});
   if(d.done.indexOf(ses.id)<0)d.done.push(ses.id);
@@ -304,8 +375,8 @@ function finish(){
   $('frem').style.width='100%';
   $('resLbl').textContent=g.omr+' · '+g.navn;
   $('resTitel').textContent=ratio>=0.8?'Flot klaret.':ratio>0.4?'Godt gået.':'Godt forsøgt.';
-  $('resTal').textContent=ses.ok;$('resAf').textContent='af '+g.runder+' rigtige';
-  $('resNiv').textContent=ny>old?'Niveau '+old+' → '+ny:ny<old?'Niveau '+old+' → '+ny+' – lidt lettere næste gang':(old===g.max&&ratio>=0.8?'Niveau '+old+' – højeste niveau':'Niveau '+old+' fastholdt');
+  $('resTal').textContent=ses.ok;$('resAf').textContent='af '+R+' rigtige';
+  $('resNiv').textContent=ny>old?'Niveau '+old+' → '+ny:ny<old?'Niveau '+old+' → '+ny+' – lidt lettere næste gang':(old===M&&ratio>=0.8?'Niveau '+old+' – højeste niveau':'Niveau '+old+' fastholdt');
   $('resTid').textContent='Tid brugt '+Math.floor(secs/60)+':'+('0'+secs%60).slice(-2);
   var q=ses.queue.slice(),id=ses.id;
   $('resNaeste').textContent=q.length?'Næste: '+GAMES[q[0]].navn:'Én gang til';
@@ -352,7 +423,7 @@ ROUND.moenster=function(){
       msg.textContent=ok?'Rigtigt.':'Ikke helt – de stiplede felter manglede.';
       videre(ok);
     };
-  },1600+k*220);
+  },(1600+k*220)*(kid()?1.4:1));
 };
 ROUND.raekke=function(){
   var L=ses.level,n=L<=5?3:4,len=L+2;
@@ -382,15 +453,16 @@ ROUND.raekke=function(){
   },700+len*650+200);
 };
 function pickWord(){
-  var r=LEN[ses.level-1]||LEN[LEN.length-1];
-  var pool=WORDS.filter(function(o){return o.w.length>=r[0]&&o.w.length<=r[1]&&!ses.used[o.w]});
-  if(!pool.length){ses.used={};pool=WORDS.filter(function(o){return o.w.length>=r[0]&&o.w.length<=r[1]})}
+  var w=who(),T=LEN[w],r=T[ses.level-1]||T[T.length-1];
+  var all=(w==='lille'?WORDS_BARN:w==='stor'?WORDS_BARN.concat(WORDS):WORDS).filter(function(o){return o.w.length>=r[0]&&o.w.length<=r[1]});
+  var pool=all.filter(function(o){return !ses.used[o.w]});
+  if(!pool.length){ses.used={};pool=all}
   var o=pool[rnd(pool.length)];ses.used[o.w]=1;return o;
 }
 function wordRound(o,fixed,bankLetters,accept){
   var word=o.w,n=word.length;
   var msg=el('p','','Kategori: '+o.k);
-  var slotsEl=el('div','slots'),bankEl=el('div','bank');
+  var slotsEl=el('div','slots'+(n>9?' long':'')),bankEl=el('div','bank');
   var slots=[],guess=[],from=[],tiles=[],locked=false;
   for(var i=0;i<n;i++)(function(i){
     var s=el('button','slot');slots.push(s);slotsEl.appendChild(s);
@@ -424,7 +496,7 @@ ROUND.anagram=function(){
   var o=pickWord(),w=o.w,letters,tries=0;
   do{letters=shuffle(w.split(''));tries++}while(letters.join('')===w&&tries<20);
   var key=sortKey(w);
-  wordRound(o,[],letters,function(g){return g===w||WORDS.some(function(x){return x.w===g&&sortKey(x.w)===key})});
+  wordRound(o,[],letters,function(g){return g===w||(sortKey(g)===key&&(EXTRA.indexOf(g)>=0||WORDS.concat(WORDS_BARN).some(function(x){return x.w===g})))});
 };
 ROUND.findord=function(){
   var o=pickWord(),w=o.w,n=w.length,hide=Math.ceil(n/2);
@@ -467,10 +539,23 @@ var SEQ=[
   function(){var v=ri(1,4),o=[],m=rnd(2);for(var i=0;i<6;i++){o.push(v);v=m?v*3:v*2+1}return o},
   function(){var a=ri(1,6),b=ri(2,9),o=[a,b];for(var i=2;i<6;i++)o.push(o[i-1]+o[i-2]);return o},
   function(){var a=ri(1,9),d=ri(2,5),b=ri(20,40),e=ri(3,7),o=[];for(var i=0;i<7;i++)o.push(i%2?b-(i>>1)*e:a+(i>>1)*d);return o},
-  function(){var v=ri(4,7),k=ri(1,3),o=[];for(var i=0;i<7;i++){o.push(v);v=i%2?v-k:v*2}return o}
+  function(){var v=ri(4,7),k=ri(1,3),o=[];for(var i=0;i<7;i++){o.push(v);v=i%2?v-k:v*2}return o},
+  function(){var v=ri(1,9),d=ri(1,3),o=[];for(var i=0;i<6;i++){o.push(v);v+=d*Math.pow(2,i)}return o},
+  function(){if(rnd(2)){var k=ri(1,9);return [1,2,3,4,5].map(function(i){return i*i*i+k})}var v=ri(2,4),c=ri(1,3),o=[];for(var i=0;i<6;i++){o.push(v);v=v*3-c}return o}
 ];
+function ar(a,d,n){var o=[];for(var i=0;i<(n||6);i++)o.push(a+i*d);return o}
+var SEQ_LILLE=[
+  function(){return ar(ri(1,10),ri(1,2))},
+  function(){var d=rnd(2)?5:10;return ar(d*ri(0,4),d)},
+  function(){return ar(ri(12,20),-ri(1,2))},
+  function(){return ar(ri(1,10),ri(3,4))},
+  function(){var s=ri(1,3);return [0,1,2,3,4,5].map(function(i){return s*Math.pow(2,i)})},
+  function(){var v=ri(1,9),a=ri(1,3),b=ri(4,6),o=[];for(var i=0;i<6;i++){o.push(v);v+=i%2?b:a}return o},
+  SEQ[0],SEQ[1]
+];
+var SEQ_STOR=[function(){var d=[2,5,10][rnd(3)];return ar(ri(1,12),d)},SEQ[0],SEQ[1],SEQ[2],SEQ[3],SEQ[4],SEQ[5],SEQ[6]];
 ROUND.talraekke=function(){
-  var o=SEQ[tier(ses.level)-1](),ans=o[o.length-1],prev=o[o.length-2],row=el('div','seq');
+  var A=who()==='lille'?SEQ_LILLE:who()==='stor'?SEQ_STOR:SEQ,o=A[Math.min(A.length,tier(ses.level))-1](),ans=o[o.length-1],prev=o[o.length-2],row=el('div','seq');
   o.slice(0,-1).forEach(function(v){row.appendChild(el('div','',fmt(v)))});
   row.appendChild(el('div','q','?'));
   var d=ans-prev;
@@ -484,10 +569,24 @@ var REG=[
   function(){var a=ri(20,80),b=ri(20,80),c=ri(11,40);return [a+' + '+b+' − '+c,a+b-c,[a+b-c+10,a+b-c-10]]},
   function(){if(rnd(2)){var a=ri(21,99),b=ri(3,9);return [a+' × '+b,a*b,[a*b+b,a*b-b,a*b+10,a*b-10]]}var q=ri(12,40),e=ri(3,9);return [(q*e)+' : '+e,q,[q+1,q-1,q+10]]},
   function(){var a=ri(12,25),b=ri(3,9),c=ri(11,60);return [a+' × '+b+' + '+c,a*b+c,[a*b+c+b,a*b+c-b,a*b+c+10,a*b+c-10]]},
-  function(){var a=ri(11,25),b=ri(11,25);return [a+' × '+b,a*b,[a*b+a,a*b-b,a*b+10,a*b-10,a*b+b]]}
+  function(){var a=ri(11,25),b=ri(11,25);return [a+' × '+b,a*b,[a*b+a,a*b-b,a*b+10,a*b-10,a*b+b]]},
+  function(){if(rnd(2)){var a=ri(126,689),b=ri(114,299);return [a+' + '+b,a+b,[a+b+10,a+b-10,a+b+100,a+b-100]]}var c=ri(420,990),d=ri(113,c-105);return [c+' − '+d,c-d,[c-d+10,c-d-10,c-d+100,c-d-100]]},
+  function(){var a=ri(26,60),b=ri(12,19);return [a+' × '+b,a*b,[a*b+a,a*b-a,a*b+b,a*b-b,a*b+10,a*b-10]]}
 ];
+function tab(lo,hi){return function(){var a=ri(lo,hi),b=ri(1,10);return [b+' × '+a,a*b,[a*b+a,a*b-a,a*b+b]]}}
+var REG_LILLE=[
+  function(){var a=ri(1,5),b=ri(1,5);return [a+' + '+b,a+b,[]]},
+  function(){if(rnd(2)){var a=ri(5,12),b=ri(2,8);return [a+' + '+b,a+b,[]]}var c=ri(8,20),d=ri(1,7);return [c+' − '+d,c-d,[]]},
+  function(){if(rnd(2)){var t=ri(2,8)*10,e=ri(1,9);return [t+' + '+e,t+e,[t+e+10,t+e-10]]}var a=ri(2,8)*10+ri(1,5),b=ri(1,4);return [a+' + '+b,a+b,[a+b+10]]},
+  function(){var a=ri(15,88),b=ri(3,9);return rnd(2)?[a+' + '+b,a+b,[a+b+10,a+b-10]]:[a+' − '+b,a-b,[a-b+10,a-b-10]]},
+  function(){if(rnd(2)){var a=ri(1,5)*10,b=ri(1,4)*10;return [a+' + '+b,a+b,[a+b+10,a+b-10]]}var c=ri(4,9)*10,d=ri(1,3)*10;return [c+' − '+d,c-d,[c-d+10,c-d-10]]},
+  function(){var a1=ri(1,6),b1=ri(1,8-a1),a0=ri(1,7),b0=ri(1,9-a0),a=a1*10+a0,b=b1*10+b0;return [a+' + '+b,a+b,[a+b+10,a+b-10]]},
+  function(){var a=[2,5,10][rnd(3)],b=ri(1,10);return [b+' × '+a,a*b,[a*b+a,a*b-a]]},
+  function(){if(rnd(2)){var a=ri(12,49),b=ri(11,49);return [a+' + '+b,a+b,[a+b+10,a+b-10]]}var c=ri(40,99),d=ri(11,c-5);return [c+' − '+d,c-d,[c-d+10,c-d-10]]}
+];
+var REG_STOR=[REG[0],tab(2,5),REG[1],tab(6,9),function(){var q=ri(2,10),e=ri(2,9);return [(q*e)+' : '+e,q,[q+1,q-1,q+2]]},REG[4],REG[3],REG[5]];
 ROUND.hoved=function(){
-  var q=REG[tier(ses.level)-1]();
+  var A=who()==='lille'?REG_LILLE:who()==='stor'?REG_STOR:REG,q=A[Math.min(A.length,tier(ses.level))-1]();
   choiceRound(el('div','expr',q[0]),q[1],distract(q[1],q[2]),'Vælg det rigtige resultat.');
 };
 function genSudoku(N,bh,bw,givens){
@@ -571,8 +670,12 @@ function renderFremgang(){
   var nv=$('niveauer');nv.textContent='';
   IDS.forEach(function(id){
     var g=GAMES[id],L=lvl(id),r=el('div','lv'),top=el('div');
-    top.appendChild(el('span','',g.navn));top.appendChild(el('small','',g.omr+' · niveau '+L+' af '+g.max));
-    var tr=el('div','track'),f=el('div');f.style.width=(L/g.max*100)+'%';tr.appendChild(f);
+    var M=maxLvl(id),dn=el('button','stp','−'),up=el('button','stp','+');
+    dn.setAttribute('aria-label',g.navn+': lavere niveau');up.setAttribute('aria-label',g.navn+': højere niveau');
+    dn.disabled=L<=1;up.disabled=L>=M;
+    dn.onclick=function(){S.levels[id]=L-1;save();renderFremgang()};up.onclick=function(){S.levels[id]=L+1;save();renderFremgang()};
+    top.appendChild(el('span','',g.navn));top.appendChild(el('small','','Niveau '+L+' af '+M));top.appendChild(dn);top.appendChild(up);
+    var tr=el('div','track'),f=el('div');f.style.width=(L/M*100)+'%';tr.appendChild(f);
     r.appendChild(top);r.appendChild(tr);nv.appendChild(r);
   });
 }
