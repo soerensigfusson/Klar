@@ -531,31 +531,41 @@ function choiceRound(node,ans,wrong,ask){
   });
   $('spil').appendChild(node);$('spil').appendChild(msg);$('spil').appendChild(opts);
 }
-var SEQ=[
-  function(){var a=ri(1,20),d=ri(2,9);return [0,1,2,3,4,5].map(function(i){return a+i*d})},
-  function(){if(rnd(2)){var a=ri(60,99),d=ri(3,9);return [0,1,2,3,4,5].map(function(i){return a-i*d})}var s=ri(1,5);return [0,1,2,3,4,5].map(function(i){return s*Math.pow(2,i)})},
-  function(){if(rnd(2)){var k=ri(1,5);return [0,1,2,3,4,5].map(function(i){return (i+k)*(i+k)})}var v=ri(1,10),st=ri(1,3),o=[];for(var i=0;i<6;i++){o.push(v);v+=st*(i+1)}return o},
-  function(){var v=ri(1,15),a=ri(2,6),b=rnd(2)?ri(7,12):-ri(1,3),o=[];for(var i=0;i<6;i++){o.push(v);v+=i%2?b:a}return o},
-  function(){var v=ri(1,4),o=[],m=rnd(2);for(var i=0;i<6;i++){o.push(v);v=m?v*3:v*2+1}return o},
-  function(){var a=ri(1,6),b=ri(2,9),o=[a,b];for(var i=2;i<6;i++)o.push(o[i-1]+o[i-2]);return o},
-  function(){var a=ri(1,9),d=ri(2,5),b=ri(20,40),e=ri(3,7),o=[];for(var i=0;i<7;i++)o.push(i%2?b-(i>>1)*e:a+(i>>1)*d);return o},
-  function(){var v=ri(4,7),k=ri(1,3),o=[];for(var i=0;i<7;i++){o.push(v);v=i%2?v-k:v*2}return o},
-  function(){var v=ri(1,9),d=ri(1,3),o=[];for(var i=0;i<6;i++){o.push(v);v+=d*Math.pow(2,i)}return o},
-  function(){if(rnd(2)){var k=ri(1,9);return [1,2,3,4,5].map(function(i){return i*i*i+k})}var v=ri(2,4),c=ri(1,3),o=[];for(var i=0;i<6;i++){o.push(v);v=v*3-c}return o}
-];
 function ar(a,d,n){var o=[];for(var i=0;i<(n||6);i++)o.push(a+i*d);return o}
-var SEQ_LILLE=[
-  function(){return ar(ri(1,10),ri(1,2))},
-  function(){var d=rnd(2)?5:10;return ar(d*ri(0,4),d)},
-  function(){return ar(ri(12,20),-ri(1,2))},
-  function(){return ar(ri(1,10),ri(3,4))},
-  function(){var s=ri(1,3);return [0,1,2,3,4,5].map(function(i){return s*Math.pow(2,i)})},
-  function(){var v=ri(1,9),a=ri(1,3),b=ri(4,6),o=[];for(var i=0;i<6;i++){o.push(v);v+=i%2?b:a}return o},
-  SEQ[0],SEQ[1]
+function it(v,f,n){var o=[];for(var i=0;i<(n||6);i++){o.push(v);v=f(v,i)}return o}
+var PRIMES=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61];
+var T=[
+  [function(){return ar(ri(1,20),ri(2,9))},function(){var k=ri(3,9);return ar(k,k)},function(){return ar(ri(40,60),-ri(2,5))},function(){var d=rnd(2)?5:10;return ar(ri(1,9),d)}],
+  [function(){return ar(ri(60,99),-ri(6,9))},function(){var s=ri(1,5);return it(s,function(v){return v*2})},function(){return ar(ri(3,30),ri(11,19))}],
+  [function(){var k=ri(1,5);return ar(0,1).map(function(i){return (i+k)*(i+k)})},function(){var st=ri(1,3);return it(ri(1,10),function(v,i){return v+st*(i+1)})},function(){return it(ri(60,90),function(v,i){return v-(i+1)})}],
+  [function(){var a=ri(2,6),b=ri(7,12);return it(ri(1,15),function(v,i){return v+(i%2?b:a)})},function(){var a=ri(5,9),b=ri(1,3);return it(ri(1,15),function(v,i){return v+(i%2?-b:a)})},function(){var a=ri(2,4),b=ri(6,9);return it(ri(50,70),function(v,i){return v-(i%2?b:a)})}],
+  [function(){return it(ri(1,4),function(v){return v*3})},function(){return it(ri(1,5),function(v){return v*2+1})},function(){var m=[3,5,7,9][rnd(4)];return it(m*32,function(v){return v/2})}],
+  [function(){var a=ri(1,6),b=ri(2,9),o=[a,b];for(var i=2;i<6;i++)o.push(o[i-1]+o[i-2]);return o},function(){return PRIMES.slice(ri(0,10)).slice(0,6)},function(){var a=ri(1,4),b=ri(2,5),o=[a,b];for(var i=2;i<6;i++)o.push(o[i-1]+o[i-2]+1);return o}],
+  [function(){var a=ri(1,9),d=ri(2,5),b=ri(20,40),e=ri(3,7);return ar(0,1,7).map(function(i){return i%2?b-(i>>1)*e:a+(i>>1)*d})},function(){var a=ri(10,30),d=ri(2,6),b=ri(1,3);return ar(0,1,7).map(function(i){return i%2?b*Math.pow(2,i>>1):a+(i>>1)*d})}],
+  [function(){var k=ri(1,3);return it(ri(4,7),function(v,i){return i%2?v-k:v*2},7)},function(){var k=ri(1,4);return it(ri(1,4),function(v,i){return i%2?v*2:v+k},7)},function(){var k=ri(1,2);return it(ri(2,3),function(v,i){return i%2?v-k:v*3},6)}],
+  [function(){var d=ri(1,3);return it(ri(1,9),function(v,i){return v+d*Math.pow(2,i)})},function(){return it(ri(1,9),function(v,i){return v+(i+1)*(i+1)})},function(){var k=ri(0,9);return ar(1,1).map(function(n){return n*(n+1)+k})}],
+  [function(){var k=ri(1,9);return ar(1,1,5).map(function(i){return i*i*i+k})},function(){var c=ri(1,3);return it(ri(2,4),function(v){return v*3-c})},function(){var f=[1,2,3,5,8,13];return it(ri(1,9),function(v,i){return v+f[i]},7)}]
 ];
-var SEQ_STOR=[function(){var d=[2,5,10][rnd(3)];return ar(ri(1,12),d)},SEQ[0],SEQ[1],SEQ[2],SEQ[3],SEQ[4],SEQ[5],SEQ[6]];
+var T_LILLE=[
+  [function(){return ar(ri(1,10),ri(1,2))},function(){return ar(ri(11,30),1)},function(){return ar(2,2)}],
+  [function(){var d=rnd(2)?5:10;return ar(d*ri(0,4),d)},function(){return ar(ri(1,9),10)}],
+  [function(){return ar(ri(12,20),-ri(1,2))},function(){var d=rnd(2)?5:10;return ar(d*ri(7,10),-d)}],
+  [function(){return ar(ri(1,10),ri(3,4))},function(){return ar(ri(20,30),-3)},function(){var k=ri(3,4);return ar(k,k)}],
+  [function(){var s=ri(1,3);return it(s,function(v){return v*2})},function(){return ar(ri(1,10),ri(5,9))}],
+  [function(){var a=ri(1,3),b=ri(4,6);return it(ri(1,9),function(v,i){return v+(i%2?b:a)})},function(){return it(ri(1,9),function(v,i){return v+(i%2?-1:3)})}],
+  T[0],T[1]
+];
+var T_STOR=[[function(){var d=[2,5,10][rnd(3)];return ar(ri(1,12),d)},function(){return ar(ri(20,40),-ri(1,3))},function(){var k=ri(2,5);return ar(k,k)}],T[0],T[1],T[2],T[3],T[4],T[5],T[6]];
+function seqDeck(L){
+  var A=who()==='lille'?T_LILLE:who()==='stor'?T_STOR:T,top=[],low=[];
+  L=Math.min(L,A.length);
+  for(var t=Math.max(1,L-2);t<=L;t++)A[t-1].forEach(function(f){(t>=L-1?top:low).push(f)});
+  return shuffle(top).concat(shuffle(low));
+}
 ROUND.talraekke=function(){
-  var A=who()==='lille'?SEQ_LILLE:who()==='stor'?SEQ_STOR:SEQ,o=A[Math.min(A.length,tier(ses.level))-1](),ans=o[o.length-1],prev=o[o.length-2],row=el('div','seq');
+  if(!ses.deck||!ses.deck.length){ses.deck=seqDeck(ses.level);if(ses.deck.length>1&&ses.deck[0]===ses.last)ses.deck.push(ses.deck.shift())}
+  ses.last=ses.deck.shift();
+  var o=ses.last(),ans=o[o.length-1],prev=o[o.length-2],row=el('div','seq');
   o.slice(0,-1).forEach(function(v){row.appendChild(el('div','',fmt(v)))});
   row.appendChild(el('div','q','?'));
   var d=ans-prev;
