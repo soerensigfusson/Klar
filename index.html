@@ -509,7 +509,6 @@ ROUND.findord=function(){
 };
 
 function ri(a,b){return a+rnd(b-a+1)}
-function tier(L){return Math.random()<0.7?L:Math.max(1,L-1-rnd(2))}
 function distract(ans,extras){
   var c=shuffle(extras).concat(shuffle([ans+1,ans-1,ans+2,ans-2,ans+3,ans-3,ans+10,ans-10])),out=[];
   c.forEach(function(v){if(out.length<3&&v!==ans&&out.indexOf(v)<0&&(ans<0||v>=0))out.push(v)});
@@ -556,12 +555,12 @@ var T_LILLE=[
   T[0],T[1]
 ];
 var T_STOR=[[function(){var d=[2,5,10][rnd(3)];return ar(ri(1,12),d)},function(){return ar(ri(20,40),-ri(1,3))},function(){var k=ri(2,5);return ar(k,k)}],T[0],T[1],T[2],T[3],T[4],T[5],T[6]];
-function seqDeck(L){
-  var A=who()==='lille'?T_LILLE:who()==='stor'?T_STOR:T,top=[],low=[];
-  L=Math.min(L,A.length);
+function mkDeck(A,L){
+  var top=[],low=[];L=Math.min(L,A.length);
   for(var t=Math.max(1,L-2);t<=L;t++)A[t-1].forEach(function(f){(t>=L-1?top:low).push(f)});
   return shuffle(top).concat(shuffle(low));
 }
+function seqDeck(L){return mkDeck(who()==='lille'?T_LILLE:who()==='stor'?T_STOR:T,L)}
 ROUND.talraekke=function(){
   if(!ses.deck||!ses.deck.length){ses.deck=seqDeck(ses.level);if(ses.deck.length>1&&ses.deck[0]===ses.last)ses.deck.push(ses.deck.shift())}
   ses.last=ses.deck.shift();
@@ -571,33 +570,42 @@ ROUND.talraekke=function(){
   var d=ans-prev;
   choiceRound(row,ans,distract(ans,[prev+(prev-o[o.length-3]),ans+d,ans-Math.sign(d||1)*2]),'Find mønstret, og vælg det næste tal.');
 };
-var REG=[
-  function(){var a=ri(11,89),b=ri(2,9);return rnd(2)?[a+' + '+b,a+b,[]]:[a+' − '+b,a-b,[]]},
-  function(){if(rnd(2)){var a=ri(12,69),b=ri(11,69);return [a+' + '+b,a+b,[a+b+10,a+b-10]]}var c=ri(40,99),d=ri(11,c-5);return [c+' − '+d,c-d,[c-d+10,c-d-10]]},
-  function(){var a=ri(3,9),b=ri(3,9);return [a+' × '+b,a*b,[a*b+a,a*b-b,a*b+b]]},
-  function(){var a=ri(12,19),b=ri(3,9);return [a+' × '+b,a*b,[a*b+b,a*b-b,a*b+10]]},
-  function(){var a=ri(20,80),b=ri(20,80),c=ri(11,40);return [a+' + '+b+' − '+c,a+b-c,[a+b-c+10,a+b-c-10]]},
-  function(){if(rnd(2)){var a=ri(21,99),b=ri(3,9);return [a+' × '+b,a*b,[a*b+b,a*b-b,a*b+10,a*b-10]]}var q=ri(12,40),e=ri(3,9);return [(q*e)+' : '+e,q,[q+1,q-1,q+10]]},
-  function(){var a=ri(12,25),b=ri(3,9),c=ri(11,60);return [a+' × '+b+' + '+c,a*b+c,[a*b+c+b,a*b+c-b,a*b+c+10,a*b+c-10]]},
-  function(){var a=ri(11,25),b=ri(11,25);return [a+' × '+b,a*b,[a*b+a,a*b-b,a*b+10,a*b-10,a*b+b]]},
-  function(){if(rnd(2)){var a=ri(126,689),b=ri(114,299);return [a+' + '+b,a+b,[a+b+10,a+b-10,a+b+100,a+b-100]]}var c=ri(420,990),d=ri(113,c-105);return [c+' − '+d,c-d,[c-d+10,c-d-10,c-d+100,c-d-100]]},
-  function(){var a=ri(26,60),b=ri(12,19);return [a+' × '+b,a*b,[a*b+a,a*b-a,a*b+b,a*b-b,a*b+10,a*b-10]]}
+function P(a,b){return [a+' + '+b,a+b,[a+b+10,a+b-10]]}
+function M(a,b){return [a+' − '+b,a-b,[a-b+10,a-b-10]]}
+function X(a,b){return [a+' × '+b,a*b,[a*b+a,a*b-a,a*b+b,a*b-b,a*b+10]]}
+function D(q,e){return [(q*e)+' : '+e,q,[q+1,q-1,q+10,q-2]]}
+function S3(a,b,c){return [a+' + '+b+' + '+c,a+b+c,[a+b+c+10,a+b+c-10]]}
+function PM(a,b,c){return [a+' + '+b+' − '+c,a+b-c,[a+b-c+10,a+b-c-10]]}
+function tab(lo,hi){return function(){return X(ri(1,10),ri(lo,hi))}}
+var R=[
+  [function(){return P(ri(11,89),ri(2,9))},function(){return M(ri(11,89),ri(2,9))},function(){return P(ri(2,8)*10,ri(11,19))}],
+  [function(){return P(ri(12,69),ri(11,69))},function(){var c=ri(40,99);return M(c,ri(11,c-5))},function(){return X(ri(11,45),2)}],
+  [function(){return X(ri(3,9),ri(3,9))},function(){return D(ri(3,9),ri(3,9))},function(){return S3(ri(6,19),ri(6,19),ri(6,19))}],
+  [function(){return X(ri(12,19),ri(3,9))},function(){return PM(ri(20,80),ri(20,80),ri(11,40))},function(){return D(ri(12,45),2)},function(){return X(ri(3,9)*10,ri(3,9))}],
+  [function(){return PM(ri(40,95),ri(40,95),ri(21,60))},function(){return M(100,ri(12,89))},function(){return M(ri(101,199),ri(12,89))},function(){return X(ri(21,49),ri(3,5))}],
+  [function(){return X(ri(21,99),ri(3,9))},function(){return D(ri(12,40),ri(3,9))},function(){return P(ri(101,499),ri(11,99))}],
+  [function(){var a=ri(12,25),b=ri(3,9),c=ri(11,60),v=a*b+c;return [a+' × '+b+' + '+c,v,[v+b,v-b,v+10,v-10]]},function(){var a=ri(12,25),b=ri(3,9),c=ri(11,30),v=a*b-c;return [a+' × '+b+' − '+c,v,[v+b,v-b,v+10,v-10]]},function(){var a=ri(11,19);return X(a,a)},function(){var p=[10,20,25,50,75][rnd(5)],n=ri(2,20)*20,v=n*p/100;return [p+' % af '+n,v,[v+10,v-10,v+5,v-5,v*2]]}],
+  [function(){return X(ri(11,25),ri(11,25))},function(){return D(ri(11,25),ri(11,19))},function(){return X(ri(11,19),11)}],
+  [function(){return P(ri(126,689),ri(114,299))},function(){var c=ri(420,990),d=ri(113,c-105);var q=M(c,d);q[2].push(c-d+100,c-d-100);return q},function(){var a=ri(3,9),b=ri(3,9),c=ri(2,5),v=a*b*c;return [a+' × '+b+' × '+c,v,[v+a*b,v-a*b,v+10,v-c]]},function(){var a=ri(21,35);return X(a,a)}],
+  [function(){return X(ri(26,60),ri(12,19))},function(){return D(ri(21,60),ri(12,19))},function(){var a=ri(12,19),b=ri(3,9),c=ri(12,19),d=ri(3,9),v=a*b+c*d;return [a+' × '+b+' + '+c+' × '+d,v,[v+10,v-10,v+b,v-d,v+a]]}]
 ];
-function tab(lo,hi){return function(){var a=ri(lo,hi),b=ri(1,10);return [b+' × '+a,a*b,[a*b+a,a*b-a,a*b+b]]}}
-var REG_LILLE=[
-  function(){var a=ri(1,5),b=ri(1,5);return [a+' + '+b,a+b,[]]},
-  function(){if(rnd(2)){var a=ri(5,12),b=ri(2,8);return [a+' + '+b,a+b,[]]}var c=ri(8,20),d=ri(1,7);return [c+' − '+d,c-d,[]]},
-  function(){if(rnd(2)){var t=ri(2,8)*10,e=ri(1,9);return [t+' + '+e,t+e,[t+e+10,t+e-10]]}var a=ri(2,8)*10+ri(1,5),b=ri(1,4);return [a+' + '+b,a+b,[a+b+10]]},
-  function(){var a=ri(15,88),b=ri(3,9);return rnd(2)?[a+' + '+b,a+b,[a+b+10,a+b-10]]:[a+' − '+b,a-b,[a-b+10,a-b-10]]},
-  function(){if(rnd(2)){var a=ri(1,5)*10,b=ri(1,4)*10;return [a+' + '+b,a+b,[a+b+10,a+b-10]]}var c=ri(4,9)*10,d=ri(1,3)*10;return [c+' − '+d,c-d,[c-d+10,c-d-10]]},
-  function(){var a1=ri(1,6),b1=ri(1,8-a1),a0=ri(1,7),b0=ri(1,9-a0),a=a1*10+a0,b=b1*10+b0;return [a+' + '+b,a+b,[a+b+10,a+b-10]]},
-  function(){var a=[2,5,10][rnd(3)],b=ri(1,10);return [b+' × '+a,a*b,[a*b+a,a*b-a]]},
-  function(){if(rnd(2)){var a=ri(12,49),b=ri(11,49);return [a+' + '+b,a+b,[a+b+10,a+b-10]]}var c=ri(40,99),d=ri(11,c-5);return [c+' − '+d,c-d,[c-d+10,c-d-10]]}
+var R_LILLE=[
+  [function(){return P(ri(1,5),ri(1,5))},function(){return M(ri(4,10),ri(1,3))}],
+  [function(){return P(ri(5,12),ri(2,8))},function(){return M(ri(8,20),ri(1,7))},function(){var a=ri(2,10);return P(a,a)}],
+  [function(){return P(ri(2,8)*10,ri(1,9))},function(){return P(ri(2,8)*10+ri(1,5),ri(1,4))},function(){var u=ri(3,9);return M(ri(2,9)*10+u,ri(1,u))}],
+  [function(){return P(ri(15,88),ri(3,9))},function(){return M(ri(15,88),ri(3,9))},function(){return S3(ri(2,9),ri(2,9),ri(2,9))}],
+  [function(){return P(ri(1,5)*10,ri(1,4)*10)},function(){return M(ri(4,9)*10,ri(1,3)*10)},function(){return P(ri(11,69),ri(1,3)*10)}],
+  [function(){var a1=ri(1,6),a0=ri(1,7);return P(a1*10+a0,ri(1,8-a1)*10+ri(1,9-a0))},function(){var a1=ri(3,9),a0=ri(2,9);return M(a1*10+a0,ri(1,a1-1)*10+ri(1,a0))},function(){var a=ri(11,25);return P(a,a)}],
+  [function(){return X(ri(1,10),[2,5,10][rnd(3)])},function(){return X(2,ri(11,25))}],
+  [function(){return P(ri(12,49),ri(11,49))},function(){var c=ri(40,99);return M(c,ri(11,c-5))},function(){return X(ri(1,10),ri(3,4))}]
 ];
-var REG_STOR=[REG[0],tab(2,5),REG[1],tab(6,9),function(){var q=ri(2,10),e=ri(2,9);return [(q*e)+' : '+e,q,[q+1,q-1,q+2]]},REG[4],REG[3],REG[5]];
+var R_STOR=[R[0],[tab(2,5),function(){var a=ri(11,45);return P(a,a)}],R[1],[tab(6,9),tab(3,9)],[function(){return D(ri(2,10),ri(2,9))},R[2][2]],R[3],R[4],R[5]];
 ROUND.hoved=function(){
-  var A=who()==='lille'?REG_LILLE:who()==='stor'?REG_STOR:REG,q=A[Math.min(A.length,tier(ses.level))-1]();
-  choiceRound(el('div','expr',q[0]),q[1],distract(q[1],q[2]),'Vælg det rigtige resultat.');
+  if(!ses.deck||!ses.deck.length){ses.deck=mkDeck(who()==='lille'?R_LILLE:who()==='stor'?R_STOR:R,ses.level);if(ses.deck.length>1&&ses.deck[0]===ses.last)ses.deck.push(ses.deck.shift())}
+  ses.last=ses.deck.shift();
+  var q=ses.last(),ex=el('div','expr',q[0]);
+  if(q[0].length>11)ex.style.fontSize='32px';
+  choiceRound(ex,q[1],distract(q[1],q[2]),'Vælg det rigtige resultat.');
 };
 function genSudoku(N,bh,bw,givens){
   var sol=[],i;for(i=0;i<N*N;i++)sol.push(0);
