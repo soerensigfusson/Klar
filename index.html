@@ -16,8 +16,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F3F1EC;--ink:#1E242B;--card:#FBFAF7;--line:#DEDBD3;--muted:#5A5E62;--accent:#3F5E7A;--onink:#B3B9BF;--inkline:#39414A}
-@media (prefers-color-scheme:dark){:root{--bg:#171B20;--ink:#ECEAE4;--card:#20262D;--line:#343C45;--muted:#A3A9AF;--accent:#8FB0CE;--onink:#5A5E62;--inkline:#CFCBC2}}
+:root{--bg:#F3F1EC;--ink:#1E242B;--card:#FBFAF7;--line:#DEDBD3;--muted:#5A5E62;--accent:#3F5E7A;--onink:#B3B9BF;--inkline:#39414A;--tint:#D6E0EA}
+@media (prefers-color-scheme:dark){:root{--bg:#171B20;--ink:#ECEAE4;--card:#20262D;--line:#343C45;--muted:#A3A9AF;--accent:#8FB0CE;--onink:#5A5E62;--inkline:#CFCBC2;--tint:#2C3C4D}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
@@ -83,6 +83,7 @@ h1{font-size:34px;line-height:40px}h2{font-size:20px}
   <header style="display:flex;flex-direction:column;gap:6px">
     <span class="lbl" id="dato">&nbsp;</span>
     <h1 id="hilsen">Velkommen.</h1>
+    <p id="paamind" hidden style="margin:0;font-size:14px;line-height:20px;color:var(--muted)"></p>
   </header>
   <div class="daily">
     <div class="top"><b>Dagens forslag</b><span>ca. 7 min</span></div>
@@ -149,6 +150,9 @@ h1{font-size:34px;line-height:40px}h2{font-size:20px}
 .sc.giv{background:var(--line);border-color:var(--line);color:var(--ink)}
 .sc.sel{border:2px solid var(--accent)}
 .sc.bad{border:2px dashed var(--ink)}
+.sc.same{background:var(--tint)}
+.sg.n9{gap:5px}.sg.n9 .sb{gap:2px}.sg.n9 .sc{font-size:18px;border-radius:5px;min-width:30px}
+.pad.n9{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .pad{display:flex;gap:6px}
 .pad button{flex:1;height:52px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:500;display:flex;align-items:center;justify-content:center}
 #spilFod{display:flex;flex-direction:column;gap:4px;margin-top:auto}
@@ -235,7 +239,7 @@ var GAMES={
   findord:{navn:'Find ordet',omr:'Ord',runder:5,max:7,titel:'Hvilket ord er det?'},
   talraekke:{navn:'Talrækker',omr:'Tal',runder:6,max:10,titel:'Hvad er det næste tal?'},
   hoved:{navn:'Hovedregning',omr:'Tal',runder:6,max:10,titel:'Regn i hovedet.'},
-  gitter:{navn:'Logisk gitter',omr:'Logik',runder:2,max:8,titel:'Udfyld gitteret.'}
+  gitter:{navn:'Logisk gitter',omr:'Logik',runder:2,max:12,titel:'Udfyld gitteret.'}
 };
 var IDS=Object.keys(GAMES);
 var ORD={
@@ -268,7 +272,7 @@ var EXTRA='SLOT LOTS SLIP SAND SENT BROD GULE LUGE VALSE ANKEL PALME REGNE GERNE
 function wl(src){var o=[];Object.keys(src).forEach(function(k){src[k].split(' ').forEach(function(w){o.push({w:w,k:k})})});return o}
 var WORDS=wl(ORD),WORDS_BARN=wl(ORD_BARN),WORDS_MELLEM=wl(ORD_MELLEM);
 var LEN={voksen:[[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11]],stor:[[4,4],[4,5],[5,6],[6,7],[7,8]],lille:[[4,4],[4,5],[5,5],[5,6],[6,7]]};
-var KMAX={anagram:5,findord:5,talraekke:8,hoved:8};
+var KMAX={anagram:5,findord:5,talraekke:8,hoved:8,gitter:8};
 function who(){return S.profile?S.profile.who:'voksen'}
 function kid(){return who()!=='voksen'}
 function maxLvl(id){return kid()&&KMAX[id]?KMAX[id]:GAMES[id].max}
@@ -348,11 +352,18 @@ function dagens(){
   var out=[];for(var i=0;i<3;i++){var a=AREAS[(n+i)%AREAS.length];out.push(a[(Math.floor(n/AREAS.length)+i)%a.length])}
   return out;
 }
+function paamindelse(days,k){
+  if(days[k])return '';
+  var p=k.split('-'),d=addDays(new Date(+p[0],+p[1]-1,+p[2]),-1),n=0;
+  while(days[dkey(d)]){n++;d=addDays(d,-1)}
+  return n>=2?'Træn i dag for at holde dine '+n+' dage i træk.':'Du har ikke trænet i dag endnu.';
+}
 function doneToday(){var d=S.days[today()];return d&&d.done?d.done:[]}
 function renderHjem(){
   var now=new Date(),h=now.getHours();
   $('dato').textContent=now.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
   $('hilsen').textContent=(h<5?'God nat':h<10?'Godmorgen':h<12?'God formiddag':h<18?'God eftermiddag':'God aften')+'.';
+  var pm=paamindelse(S.days,today());$('paamind').textContent=pm;$('paamind').hidden=!pm;
   var list=dagens(),done=doneToday(),box=$('dagens');box.textContent='';
   list.forEach(function(id,i){
     var r=el('div','drow');var ok=done.indexOf(id)>=0;
@@ -677,68 +688,80 @@ function tastRound(node,ans,lim){
   vis();$('spil').appendChild(node);$('spil').appendChild(ur);$('spil').appendChild(felt);$('spil').appendChild(msg);$('spil').appendChild(pad);
   tick();
 }
-function sdOk(g,N,bh,bw,i,v){
-  var r=Math.floor(i/N),c=i%N,k,rr,cc;
-  for(k=0;k<N;k++)if(g[r*N+k]===v||g[k*N+c]===v)return false;
-  var r0=r-r%bh,c0=c-c%bw;
-  for(rr=r0;rr<r0+bh;rr++)for(cc=c0;cc<c0+bw;cc++)if(g[rr*N+cc]===v)return false;
-  return true;
-}
-function antalLoesninger(puz,N,bh,bw,limit){
-  var g=puz.slice();limit=limit||2;
-  function count(){
-    var i=g.indexOf(0);if(i<0)return 1;var total=0;
-    for(var v=1;v<=N&&total<limit;v++)if(sdOk(g,N,bh,bw,i,v)){g[i]=v;total+=count();g[i]=0}
-    return total;
+function sdSolver(puz,N,bh,bw){
+  var g=puz.slice(),R=[],C=[],B=[],full=(1<<N)-1,i,cells=N*N,bpr=N/bw,cell=[];
+  for(i=0;i<N;i++){R.push(0);C.push(0);B.push(0)}
+  for(i=0;i<cells;i++){var r=Math.floor(i/N),c=i%N;cell.push([r,c,Math.floor(r/bh)*bpr+Math.floor(c/bw)])}
+  function sæt(i,v,on){var m=1<<(v-1),x=cell[i];if(on){R[x[0]]|=m;C[x[1]]|=m;B[x[2]]|=m;g[i]=v}else{R[x[0]]&=~m;C[x[1]]&=~m;B[x[2]]&=~m;g[i]=0}}
+  for(i=0;i<cells;i++)if(g[i])sæt(i,g[i],true);
+  function cnt(m){var n=0;while(m){m&=m-1;n++}return n}
+  function bedst(){
+    var best=-1,bm=0,bc=99;
+    for(var i=0;i<cells;i++){if(g[i])continue;var x=cell[i],m=full&~(R[x[0]]|C[x[1]]|B[x[2]]),k=cnt(m);
+      if(k===0)return {i:i,m:0};if(k<bc){bc=k;best=i;bm=m;if(k===1)break}}
+    return best<0?null:{i:best,m:bm};
   }
-  return count();
+  function vals(m){var o=[];for(var v=1;v<=N;v++)if(m&(1<<(v-1)))o.push(v);return o}
+  return {
+    tael:function(limit){
+      var total=0;
+      (function rec(){var b=bedst();if(!b){total++;return}if(!b.m)return;
+        var vs=vals(b.m);for(var k=0;k<vs.length&&total<limit;k++){sæt(b.i,vs[k],true);rec();sæt(b.i,vs[k],false)}})();
+      return total;
+    },
+    fyld:function(){
+      return (function rec(){var b=bedst();if(!b)return true;if(!b.m)return false;
+        var vs=shuffle(vals(b.m));for(var k=0;k<vs.length;k++){sæt(b.i,vs[k],true);if(rec())return true;sæt(b.i,vs[k],false)}return false})()?g.slice():null;
+    }
+  };
 }
+function antalLoesninger(puz,N,bh,bw,limit){return sdSolver(puz,N,bh,bw).tael(limit||2)}
 function genSudoku(N,bh,bw,givens){
-  var sol=[],i;for(i=0;i<N*N;i++)sol.push(0);
-  var digits=[];for(i=1;i<=N;i++)digits.push(i);
-  function fill(i){
-    if(i===N*N)return true;var ds=shuffle(digits);
-    for(var k=0;k<N;k++)if(sdOk(sol,N,bh,bw,i,ds[k])){sol[i]=ds[k];if(fill(i+1))return true;sol[i]=0}
-    return false;
+  var best=null;
+  for(var forsøg=0;forsøg<6;forsøg++){
+    var tom=[],i;for(i=0;i<N*N;i++)tom.push(0);
+    var sol=sdSolver(tom,N,bh,bw).fyld(),puz=sol.slice(),left=N*N,order=shuffle(sol.map(function(_,i){return i}));
+    for(i=0;i<order.length&&left>givens;i++){var keep=puz[order[i]];puz[order[i]]=0;if(antalLoesninger(puz,N,bh,bw,2)!==1)puz[order[i]]=keep;else left--}
+    if(!best||left<best.left)best={sol:sol,puz:puz,left:left};
+    if(left<=givens)break;
   }
-  fill(0);
-  var puz=sol.slice(),left=N*N,order=shuffle(sol.map(function(_,i){return i}));
-  for(i=0;i<order.length&&left>givens;i++){var keep=puz[order[i]];puz[order[i]]=0;if(antalLoesninger(puz,N,bh,bw,2)!==1)puz[order[i]]=keep;else left--}
-  return {sol:sol,puz:puz};
+  return {sol:best.sol,puz:best.puz};
 }
-function gitterParams(L){var N=L<=4?4:6;return {N:N,bh:2,bw:N===4?2:3,giv:N===4?[10,8,7,6][L-1]:[20,17,15,13][L-5]}}
+function gitterParams(L){if(L>=9)return {N:9,bh:3,bw:3,giv:[36,32,28,25][Math.min(L,12)-9]};var N=L<=4?4:6;return {N:N,bh:2,bw:N===4?2:3,giv:N===4?[10,8,7,6][L-1]:[20,17,15,13][L-5]}}
 ROUND.gitter=function(){
   var gp=gitterParams(ses.level),N=gp.N,bh=gp.bh,bw=gp.bw;
   var P=genSudoku(N,bh,bw,gp.giv),cur=P.puz.slice(),cells=[],sel=-1,locked=false;
   ses.svar=P.sol.slice();
   var msg=el('p','','Hvert tal 1–'+N+' skal stå præcis én gang i hver række, kolonne og boks.');
-  var g=el('div','sg'),boxes=[],nb=N/bw;g.style.gridTemplateColumns='repeat('+nb+',minmax(0,1fr))';
+  var g=el('div','sg'+(N===9?' n9':'')),boxes=[],nb=N/bw;g.style.gridTemplateColumns='repeat('+nb+',minmax(0,1fr))';
   for(var b=0;b<(N/bh)*nb;b++){var bx=el('div','sb');bx.style.gridTemplateColumns='repeat('+bw+',minmax(0,1fr))';boxes.push(bx);g.appendChild(bx)}
-  function pick(i){if(locked)return;if(sel>=0)cells[sel].classList.remove('sel');sel=i;cells[i].classList.add('sel')}
+  function samme(){if(N!==9)return;var v=sel>=0?cur[sel]:0;cells.forEach(function(x,j){x.classList.toggle('same',!!v&&cur[j]===v)})}
+  function pick(i){if(locked)return;if(sel>=0)cells[sel].classList.remove('sel');sel=i;cells[i].classList.add('sel');samme()}
   for(var i=0;i<N*N;i++)(function(i){
     var r=Math.floor(i/N),c=i%N,cell=el('button','sc',P.puz[i]?String(P.puz[i]):'');
     cell.setAttribute('aria-label','Række '+(r+1)+', kolonne '+(c+1));
     if(N===4)cell.style.fontSize='26px';
-    if(P.puz[i]){cell.classList.add('giv');cell.disabled=true}else cell.onclick=function(){pick(i)};
+    if(P.puz[i]){cell.classList.add('giv');if(N===9)cell.onclick=function(){pick(i)};else cell.disabled=true}else cell.onclick=function(){pick(i)};
     cells.push(cell);boxes[Math.floor(r/bh)*nb+Math.floor(c/bw)].appendChild(cell);
   })(i);
   function put(v){
     if(locked||sel<0)return;
-    cur[sel]=v;cells[sel].textContent=v?String(v):'';
+    if(P.puz[sel])return;
+    cur[sel]=v;cells[sel].textContent=v?String(v):'';samme();
     cells.forEach(function(x){x.classList.remove('bad')});
     if(cur.indexOf(0)<0){
       var wrong=[];cur.forEach(function(x,i){if(x!==P.sol[i])wrong.push(i)});
-      if(!wrong.length){locked=true;cells[sel].classList.remove('sel');cells.forEach(function(x){x.disabled=true});pad.hidden=true;msg.textContent='Rigtigt.';videre(true)}
+      if(!wrong.length){locked=true;cells[sel].classList.remove('sel');cells.forEach(function(x){x.classList.remove('same')});cells.forEach(function(x){x.disabled=true});pad.hidden=true;msg.textContent='Rigtigt.';videre(true)}
       else{wrong.forEach(function(i){cells[i].classList.add('bad')});msg.textContent='Ikke helt – de stiplede felter passer ikke.'}
     }
   }
-  var pad=el('div','pad');
+  var pad=el('div','pad'+(N===9?' n9':''));
   for(var v=1;v<=N;v++)(function(v){var b=el('button','',String(v));b.onclick=function(){put(v)};pad.appendChild(b)})(v);
   var del=el('button','','×');del.setAttribute('aria-label','Slet tal');del.onclick=function(){put(0)};pad.appendChild(del);
   var giveUp=el('button','ghost','Vis løsning');
   giveUp.onclick=function(){
     locked=true;pad.hidden=true;
-    cells.forEach(function(x,i){x.textContent=String(P.sol[i]);x.classList.remove('bad','sel');x.disabled=true});
+    cells.forEach(function(x,i){x.textContent=String(P.sol[i]);x.classList.remove('bad','sel','same');x.disabled=true});
     msg.textContent='Her er løsningen.';videre(false);
   };
   $('spil').appendChild(msg);$('spil').appendChild(g);$('spil').appendChild(pad);
@@ -787,7 +810,7 @@ if(/[?&]test\b/.test(location.search)){
       for(var i=0;i<n;i++){var f=traek(st,A,L),d=f();o.push({type:flat.indexOf(f),tiers:A.map(function(t,j){return t.indexOf(f)>=0?j+1:0}).filter(Boolean),data:d,svar:kind==='tal'?talraekkeSvar(d):distract(d[1],d[2])})}
       return o;
     },
-    hovedTid:hovedTid,gitterParams:gitterParams,genSudoku:genSudoku,antalLoesninger:antalLoesninger,
+    hovedTid:hovedTid,paamindelse:paamindelse,gitterParams:gitterParams,genSudoku:genSudoku,antalLoesninger:antalLoesninger,
     svar:function(){return ses?ses.svar:null},
     lager:function(){return JSON.parse(JSON.stringify(S))}
   };

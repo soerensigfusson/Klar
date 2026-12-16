@@ -32,19 +32,19 @@ Finder en test en afvigelse fra spec'en, stopper jeg og beskriver den, før appe
   - **Verificering:** testene fejler før og består efter. 🚀 *Udgivelsespunkt 1 (efter dit ok).*
 
 ### Spor B – 9×9-sudoku ⇄
-- [ ] **3. Hurtig sudoku-løser**
+- [x] **3. Hurtig sudoku-løser**
   - **Beskrivelse:** omskriv løser og generator med bitmasker; ingen synlig ændring.
   - **Filer:** `index.html`, `tests/test_v2_sudoku9.py`
   - **AK:** 9
   - **Verificering:** grundlagets gittertests består stadig; 50 9×9-gitre pr. niveau er entydige og laves hver på under 1 sekund.
 
-- [ ] **4. 9×9-niveauer, fremhævning og tastatur**
+- [x] **4. 9×9-niveauer, fremhævning og tastatur**
   - **Filer:** `index.html`, `tests/test_v2_sudoku9.py`
   - **AK:** 7, 8, 10, 11
   - **Verificering:** testene består; felterne er mindst 30 px og tasterne mindst 44 px.
 
 ### Spor C – Påmindelse ⇄
-- [ ] **5. Diskret påmindelse på forsiden (test først)**
+- [x] **5. Diskret påmindelse på forsiden (test først)**
   - **Filer:** `index.html`, `tests/test_v2_paamindelse.py`
   - **AK:** 12, 13, 14
   - **Verificering:** testene fejler før og består efter. 🚀 *Udgivelsespunkt 2: opgave 3–5 (efter dit ok).*
