@@ -83,7 +83,7 @@ Finder en test en afvigelse fra spec'en, stopper jeg og beskriver den, før appe
   - **AK:** 28, 29, 30, 31, 32, 33
   - **Verificering:** testene passerer. AK 30 og 31 tjekkes også manuelt på din telefon efter udgivelse.
 
-- [ ] **13. Samlet kørsel, dokumentation og udgivelse**
+- [x] **13. Samlet kørsel, dokumentation og udgivelse**
   - **Beskrivelse:**
     - Kør hele testsuiten tre gange i træk for at fange ustabile tests.
     - Tilføj et afsnit om testene i README.
