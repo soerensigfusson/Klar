@@ -7,7 +7,7 @@ Bygger på `spec.md` (godkendt 16.12.2026), `../principper.md` og den eksisteren
 ## Afgjort afvigelse
 **Trykflader i store gitre** (godkendt 16.12.2026):
 
-- Felter i gitre på 8×8 og derover (9×9-sudoku, nonogram på 8×8 og 10×10) må være ned til 30 px.
+- Felter i gitre på 8×8 og derover (9×9-sudoku, nonogram på 8×8 og 9×9 – se også ændringen i spec AK 20) må være ned til 30 px.
 - Tastaturer og knapper holder altid mindst 44 px.
 - Valgte felter markeres tydeligt.
 - AK 21 og principperne er opdateret tilsvarende.

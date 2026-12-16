@@ -2,6 +2,10 @@
 
 En lille dansk brain trainer til telefonen: korte daglige øvelser i hukommelse, ord, tal og logik.
 
+**Øvelser (11):** Mønster, Rækkefølge og Rumlig rotation (hukommelse) · Anagram, Find ordet og Ordkæde (ord) · Talrækker, Hovedregning og Talgåde (tal) · Logisk gitter og Nonogram (logik).
+
+Krav, planer og opgaver ligger i `specs/`.
+
 Appen er én statisk side (`index.html`) med manifest og service worker, så den kan føjes til hjemmeskærmen og bruges offline. Fremgang gemmes kun lokalt i browseren.
 
 Hostes med GitHub Pages fra `main` (rodmappen).

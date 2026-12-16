@@ -100,10 +100,11 @@ Appen er for let for den voksne spiller og kan blive ensformig for alle. Version
 
       | Spillertype | Niveau 1–2 | 3–4 | 5–6 | 7–8 |
       |---|---|---|---|---|
-      | Voksen | 5×5 | 6×6 | 8×8 | 10×10 |
+      | Voksen | 5×5 | 6×6 | 8×8 | 9×9 |
       | Barn (niveau 1–3 / 4–6) | 4×4 | 5×5 | | |
 
     - For børn forestiller løsningen altid en genkendelig figur, fx et hjerte eller et hus.
+    - *Ændring godkendt 16.12.2026: niveau 7–8 for voksne er 9×9 i stedet for 10×10, så felterne holder 30 px på telefoner fra 360 px bredde.*
 
 ### Fælles
 21. Alle nye skærme overholder principperne:

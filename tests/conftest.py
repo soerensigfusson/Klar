@@ -188,6 +188,44 @@ class App:
                         continue
                     c.click()
                     pad.nth(v - 1).click()
+        elif spil == "ordkaede":
+            if not rigtigt:
+                pg.click("text=Vis svar")
+            else:
+                kaede = self.t("svar()")
+                for fra, til in zip(kaede, kaede[1:]):
+                    i = next(j for j in range(len(fra)) if fra[j] != til[j])
+                    pg.locator(".kd-ord.aktiv .kd-b").nth(i).click()
+                    pg.locator(".kd-tast").get_by_role("button", name=til[i], exact=True).click()
+        elif spil == "talgaade":
+            if not rigtigt:
+                pg.click("text=Vis svar")
+            else:
+                o = self.t("svar()")
+                for a, op, b, _r in o["loesning"]:
+                    tal = pg.locator(".tg-tal .tg-b")
+                    tekster = tal.all_inner_texts()
+                    ia = tekster.index(str(a))
+                    tal.nth(ia).click()
+                    pg.locator(".tg-ops button", has_text=op).click()
+                    ib = next(i for i, t in enumerate(tekster) if t == str(b) and i != ia)
+                    tal.nth(ib).click()
+        elif spil == "nonogram":
+            if not rigtigt:
+                pg.click("text=Vis løsning")
+            else:
+                sol = self.t("svar()")
+                celler = pg.locator(".ng-c")
+                n = len(sol)
+                for r in range(n):
+                    for k in range(n):
+                        if sol[r][k]:
+                            celler.nth(r * n + k).click()
+        elif spil == "rotation":
+            pg.wait_for_selector(".rot-valg button", timeout=10000)
+            rigtig = self.t("svar()")
+            valg = rigtig if rigtigt else (rigtig + 1) % 4
+            pg.locator(".rot-valg button").nth(valg).click()
         elif spil == "moenster":
             pg.wait_for_selector("text=Tjek", timeout=20000)
             felter = self.t("svar()")

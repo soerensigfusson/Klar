@@ -9,7 +9,7 @@ import threading
 
 import pytest
 
-from conftest import ROD, SEED_SCRIPT, _StilleHandler
+from conftest import ROD, SEED_SCRIPT, _StilleHandler, spil_ids
 
 FILER = ["index.html", "sw.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
 
@@ -102,7 +102,7 @@ def test_ak31_virker_offline(kopi, sw_side):
     ctx.set_offline(True)
     pg.goto(url + "/")
     assert pg.locator("#v-hjem:not([hidden])").count() == 1
-    for spil in ["moenster", "raekke", "anagram", "findord", "talraekke", "hoved", "gitter"]:
+    for spil in spil_ids():
         pg.click(f".lib button[data-game={spil}]")
         assert pg.locator("#v-spil:not([hidden])").count() == 1
         pg.click("#luk")
