@@ -63,7 +63,8 @@ def test_ak23_barn_7_9_regnearter(app):
 
 
 def test_ak23_intet_ur(app):
-    app.aaben(lager=app.profil())
+    # Version 2 (AK 1–6) giver voksne ur og tastesvar; for børn gælder G-AK 23 fortsat.
+    app.aaben(lager=app.profil(who="stor"))
     app.start_oevelse("hoved")
     assert app.page.locator(".opts button").count() == 4
     assert not re.search(r"\d+\s*sek", app.page.inner_text("#v-spil"))

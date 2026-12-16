@@ -4,7 +4,9 @@ import re
 
 import pytest
 
-SPIL = ["moenster", "raekke", "anagram", "findord", "talraekke", "hoved", "gitter"]
+from conftest import spil_ids
+
+SPIL = spil_ids()
 
 
 @pytest.mark.parametrize("who", ["voksen", "stor", "lille"])
@@ -14,6 +16,8 @@ def test_ak10_antal_runder(app, who):
     for spil in SPIL:
         r = games[spil]["runder"]
         n = r if who == "voksen" else max(2, math.ceil(r * 0.6))
+        if spil == "gitter" and app.lager()["levels"][spil] >= 9:
+            n = 1
         app.start_oevelse(spil)
         assert app.page.inner_text("#taeller") == f"1 af {n}", spil
         app.page.click("#luk")

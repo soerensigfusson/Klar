@@ -14,6 +14,24 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 ROD = pathlib.Path(__file__).resolve().parent.parent
+
+
+def _index():
+    return (ROD / "index.html").read_text(encoding="utf-8")
+
+
+def spil_ids():
+    """Øvelsernes id'er i den rækkefølge, de står i GAMES."""
+    import re
+    blok = re.search(r"var GAMES=\{(.*?)\n\};", _index(), re.S).group(1)
+    return re.findall(r"^\s*(\w+):\{navn:", blok, re.M)
+
+
+def omraader():
+    """Liste af grupper af øvelser, som AREAS i appen."""
+    import re, json as _j
+    blok = re.search(r"var AREAS=(\[.*?\]);", _index()).group(1)
+    return _j.loads(blok.replace("'", '"'))
 FAST_TID = "2026-12-16T20:30:00+01:00"  # onsdag aften
 
 # Erstatter Math.random med en forudsigelig generator (mulberry32).
@@ -80,8 +98,11 @@ class App:
         page.on("console", lambda m: m.type == "error" and self.fejl.append(m.text))
 
     # ---------- opstart ----------
-    def aaben(self, lager=None, hash="", seed=1, tid=FAST_TID, test=True):
-        """Åbn appen med et givet lager. lager=None betyder helt ny bruger."""
+    def aaben(self, lager=None, hash="", seed=1, tid=FAST_TID, test=True, ur=False):
+        """Åbn appen med et givet lager. lager=None betyder helt ny bruger.
+
+        ur=True installerer et styrbart ur (page.clock.run_for), så tidsgrænser kan testes.
+        """
         pg = self.page
         pg.add_init_script(SEED_SCRIPT % seed)
         if lager is not None:
@@ -91,7 +112,9 @@ class App:
                 "sessionStorage.setItem('klar.init','1')}}catch(e){}"
                 % json.dumps(json.dumps(lager))
             )
-        if tid:
+        if ur:
+            pg.clock.install(time=tid)
+        elif tid:
             pg.clock.set_fixed_time(tid)
         url = self.base_url + "/index.html" + ("?test" if test else "") + (("#" + hash) if hash else "")
         pg.goto(url)
@@ -130,7 +153,12 @@ class App:
     def svar_runde(self, spil, rigtigt=True):
         """Besvar den aktuelle runde rigtigt eller forkert."""
         pg = self.page
-        if spil in ("talraekke", "hoved"):
+        if spil == "hoved" and pg.locator(".numpad").count():
+            svar = self.t("svar()")
+            for ch in str(svar if rigtigt else svar + 1):
+                pg.get_by_role("button", name=ch, exact=True).click()
+            pg.get_by_role("button", name="OK", exact=True).click()
+        elif spil in ("talraekke", "hoved"):
             svar = self.t("svar()")
             knapper = pg.locator(".opts button")
             tekster = [x.replace("−", "-") for x in knapper.all_inner_texts()]

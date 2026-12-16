@@ -35,7 +35,7 @@ Faste rammer for al videre udvikling. Alle specs, planer og opgaver skal overhol
   - venlig tone uden skæld ud
   - intet tidspres for børneprofiler
 - **Data:** fremgang gemmes kun på enheden. En opdatering må aldrig slette eller ødelægge gemt fremgang.
-- **Enheder:** appen skal virke på iPhone (Safari) og Android (Chrome) fra 360 px bredde. Trykflader skal være mindst 44 px.
+- **Enheder:** appen skal virke på iPhone (Safari) og Android (Chrome) fra 360 px bredde. Trykflader skal være mindst 44 px. Undtagelse (godkendt 16.12.2026): felter i gitre på 8×8 og derover må være ned til 30 px. Tastaturer og knapper holder altid 44 px.
 
 ## Udgivelse
 - Cache-navnet i `sw.js` tælles op ved hver udgivelse, så telefonerne henter den nye version.

@@ -108,7 +108,7 @@ Appen er for let for den voksne spiller og kan blive ensformig for alle. Version
 ### Fælles
 21. Alle nye skærme overholder principperne:
     - virker offline
-    - trykflader på mindst 44 px
+    - trykflader på mindst 44 px; felter i gitre på 8×8 og derover må dog være ned til 30 px (ændring godkendt 16.12.2026)
     - lyst og mørkt tema
     - intet ur for børn
 22. Eksisterende fremgang bevares ved opdatering til version 2. Nye øvelser starter på det niveau, spillerens valgte startniveau giver (grundlaget punkt 2).

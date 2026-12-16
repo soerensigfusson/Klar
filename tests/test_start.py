@@ -3,7 +3,9 @@ import math
 
 import pytest
 
-SPIL = ["moenster", "raekke", "anagram", "findord", "talraekke", "hoved", "gitter"]
+from conftest import spil_ids
+
+SPIL = spil_ids()
 
 
 def forventet_start(maks, start, barn):

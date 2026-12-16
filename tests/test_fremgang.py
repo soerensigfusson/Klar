@@ -1,7 +1,9 @@
 """AK 25–27: Fremgang."""
 import pytest
 
-SPIL = ["moenster", "raekke", "anagram", "findord", "talraekke", "hoved", "gitter"]
+from conftest import spil_ids
+
+SPIL = spil_ids()
 
 
 def dage(*items):
@@ -39,15 +41,15 @@ def test_ak27_niveau_op_og_ned(app):
     app.aaben(lager=app.profil(levels={"moenster": 1, "anagram": 7, "hoved": 5}), hash="fremgang")
     pg = app.page
     raekker = pg.locator("#niveauer .lv")
-    assert raekker.count() == 7
+    assert raekker.count() == len(SPIL)
     assert "Niveau 1 af 10" in raekker.nth(0).inner_text()
     assert pg.get_by_label("Mønster: lavere niveau").is_disabled()
     assert pg.get_by_label("Anagram: højere niveau").is_disabled()
     pg.get_by_label("Hovedregning: højere niveau").click()
     assert app.lager()["levels"]["hoved"] == 6
-    assert "Niveau 6 af 10" in raekker.nth(5).inner_text()
+    assert "Niveau 6 af 10" in raekker.nth(SPIL.index("hoved")).inner_text()
     pg.get_by_label("Hovedregning: lavere niveau").click()
     pg.get_by_label("Hovedregning: lavere niveau").click()
     assert app.lager()["levels"]["hoved"] == 4
-    bredde = raekker.nth(5).locator(".track > div").evaluate("e => e.style.width")
+    bredde = raekker.nth(SPIL.index("hoved")).locator(".track > div").evaluate("e => e.style.width")
     assert bredde == "40%"

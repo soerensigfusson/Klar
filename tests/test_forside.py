@@ -1,8 +1,9 @@
 """AK 5–9: forsiden."""
 import pytest
 
-OMR = {"moenster": "Hukommelse", "raekke": "Hukommelse", "anagram": "Ord", "findord": "Ord",
-       "talraekke": "Tal", "hoved": "Tal", "gitter": "Logik"}
+from conftest import omraader, spil_ids
+
+OMR = {spil: ("Hukommelse", "Ord", "Tal", "Logik")[i] for i, gruppe in enumerate(omraader()) for spil in gruppe}
 
 
 def dagens_ids(app):
@@ -72,13 +73,14 @@ def test_ak7_8_markering_knaptekst_og_raekkefoelge(app):
 def test_ak9_bibliotek(app):
     app.aaben(lager=app.profil())
     pg = app.page
-    assert pg.locator(".lib button").count() == 7
+    assert pg.locator(".lib button").count() == len(spil_ids())
     assert pg.evaluate("[...document.querySelectorAll('#v-hjem .lib')].map(l=>l.previousElementSibling.textContent)") == [
         "Hukommelse", "Ord", "Tal", "Logik"]
     grupper = pg.evaluate("[...document.querySelectorAll('.lib')].map(l=>[...l.querySelectorAll('button')].map(b=>b.dataset.game))")
-    assert grupper == [["moenster", "raekke"], ["anagram", "findord"], ["talraekke", "hoved"], ["gitter"]]
+    assert grupper == omraader()
     games = app.t("GAMES")
     for spil in games:
         pg.click(f".lib button[data-game={spil}]")
         assert app.vent("spil") and games[spil]["navn"] in pg.text_content("#spilLbl")
         pg.click("#luk")
+        assert app.vent("hjem")
