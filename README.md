@@ -5,3 +5,17 @@ En lille dansk brain trainer til telefonen: korte daglige øvelser i hukommelse,
 Appen er én statisk side (`index.html`) med manifest og service worker, så den kan føjes til hjemmeskærmen og bruges offline. Fremgang gemmes kun lokalt i browseren.
 
 Hostes med GitHub Pages fra `main` (rodmappen).
+
+## Tests
+
+Appen har automatiske browsertests, der dækker acceptkriterierne i `specs/`.
+
+```
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+pytest tests
+```
+
+Testene starter selv en lokal webserver og kører appen i telefonstørrelse med fast dato og fast tilfældighed. Åbnes appen med `?test` i adressen, gør den sine interne funktioner tilgængelige for testene; uden `?test` lægges intet frem.
+
+Husk at tælle cache-navnet i `sw.js` op ved hver udgivelse.

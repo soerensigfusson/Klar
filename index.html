@@ -248,9 +248,17 @@ var ORD_BARN={
   Skole:'TASKE BLYANT PENAL LÆRER TAVLE KLASSE',
   'Familie og tid':'SØSTER MORMOR FAMILIE FERIE VINTER SOMMER'
 };
+var ORD_MELLEM={
+  Natur:'SOLSKIN SNEFNUG ISTAP BAKKE ÅKANDE STORM REGNVEJR SKYBRUD BØGETRÆ SKOVSØ',
+  Dyr:'PAPEGØJE KÆNGURU PINGVIN ZEBRA LEOPARD FLAMINGO MUSVIT KAMEL GORILLA NÆSEHORN',
+  Mad:'BURGER YOGHURT OSTEMAD MELON APPELSIN BLÅBÆR HINDBÆR LAKRIDS VAFLER POPCORN PÅSKEÆG',
+  Skole:'LINEAL HÆFTE LÆREBOG MADPAKKE PENALHUS TEGNING KRIDT REGNING BOGSTAV',
+  Sport:'FODBOLD HÅNDBOLD TENNIS SVØMNING KAJAK SKØJTER RIDNING TRÆNER MÅLMAND LØBESKO HOCKEY',
+  Ferie:'HOTEL CAMPING MOTORVEJ SOLCREME BADETØJ SANDSLOT BADEBOLD UDSIGT ROBÅD'
+};
 var EXTRA='SLOT LOTS SLIP SAND SENT BROD GULE LUGE VALSE ANKEL PALME REGNE GERNE PLANTE'.split(' ');
 function wl(src){var o=[];Object.keys(src).forEach(function(k){src[k].split(' ').forEach(function(w){o.push({w:w,k:k})})});return o}
-var WORDS=wl(ORD),WORDS_BARN=wl(ORD_BARN);
+var WORDS=wl(ORD),WORDS_BARN=wl(ORD_BARN),WORDS_MELLEM=wl(ORD_MELLEM);
 var LEN={voksen:[[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11]],stor:[[4,4],[4,5],[5,6],[6,7],[7,8]],lille:[[4,4],[4,5],[5,5],[5,6],[6,7]]};
 var KMAX={anagram:5,findord:5,talraekke:8,hoved:8};
 function who(){return S.profile?S.profile.who:'voksen'}
@@ -290,6 +298,19 @@ function route(){
 }
 function go(h){if((location.hash||'#hjem')==='#'+h)route();else location.hash=h}
 
+/* ---------- niveauregler ---------- */
+function startNiveau(max,start,barn){
+  var f=start==='let'?0:start==='mellem'?(barn?0.3:0.4):(barn?0.5:0.7);
+  return Math.max(1,Math.round(max*f));
+}
+function nytNiveau(old,ok,runder,max,barn){
+  var r=ok/runder;
+  if(r===1)return Math.min(max,old+2);
+  if(r>=0.8)return Math.min(max,old+1);
+  if(r<=0.4&&!barn)return Math.max(1,old-1);
+  return old;
+}
+
 /* ---------- start ---------- */
 var valg={who:'voksen',start:'mellem'};
 function segPaint(){
@@ -303,9 +324,8 @@ function segPaint(){
 function renderStart(){if(S.profile){valg.who=S.profile.who;valg.start=S.profile.start||'mellem'}segPaint()}
 $('startOk').onclick=function(){
   var had=!!S.profile;S.profile={who:valg.who,start:valg.start};
-  var f=valg.start==='let'?0:valg.start==='mellem'?(kid()?0.3:0.4):(kid()?0.5:0.7);
   IDS.forEach(function(id){
-    var m=maxLvl(id),st=Math.max(1,Math.round(m*f)),cur=S.levels[id]|0;
+    var m=maxLvl(id),st=startNiveau(m,valg.start,kid()),cur=S.levels[id]|0;
     S.levels[id]=had?st:Math.min(m,Math.max(cur||1,st));
   });
   save();go('hjem');
@@ -367,7 +387,7 @@ function videre(ok,label){
 function finish(){
   var g=GAMES[ses.id],R=runder(ses.id),M=maxLvl(ses.id),secs=Math.round((Date.now()-ses.t0)/1000),ratio=ses.ok/R;
   var old=ses.level,ny=old;
-  if(ratio===1)ny=Math.min(M,old+2);else if(ratio>=0.8)ny=Math.min(M,old+1);else if(ratio<=0.4&&!kid())ny=Math.max(1,old-1);
+  ny=nytNiveau(old,ses.ok,R,M,kid());
   S.levels[ses.id]=ny;
   var k=today(),d=S.days[k]||(S.days[k]={done:[],secs:0});
   if(d.done.indexOf(ses.id)<0)d.done.push(ses.id);
@@ -394,10 +414,14 @@ function makeGrid(n){
   var cells=[];for(var i=0;i<n*n;i++){var c=el('button','cell');c.disabled=true;c.setAttribute('aria-label','Felt '+(i+1));g.appendChild(c);cells.push(c)}
   return {g:g,cells:cells};
 }
+function moensterParams(L,barn){var n=L<=2?3:L<=5?4:L<=8?5:6,k=L+2;return {n:n,k:k,visMs:(1600+k*220)*(barn?1.4:1)}}
+function moensterFelter(n,k){var a=[];for(var i=0;i<n*n;i++)a.push(i);return shuffle(a).slice(0,k)}
+function raekkeParams(L){return {n:L<=5?3:4,len:L+2}}
+function raekkeSekvens(n,len){var seq=[],prev=-1;for(var i=0;i<len;i++){var x;do{x=rnd(n*n)}while(x===prev);seq.push(x);prev=x}return seq}
 ROUND.moenster=function(){
-  var L=ses.level,n=L<=2?3:L<=5?4:L<=8?5:6,k=L+2;
+  var p=moensterParams(ses.level,kid()),n=p.n,k=p.k;
   var G=makeGrid(n),msg=el('p','','Se godt efter …');
-  var idx=shuffle(G.cells.map(function(_,i){return i})).slice(0,k),target={};
+  var idx=moensterFelter(n,k),target={};ses.svar=idx.slice();
   idx.forEach(function(i){target[i]=1;G.cells[i].classList.add('on')});
   $('spil').appendChild(msg);$('spil').appendChild(G.g);
   later(function(){
@@ -423,12 +447,12 @@ ROUND.moenster=function(){
       msg.textContent=ok?'Rigtigt.':'Ikke helt – de stiplede felter manglede.';
       videre(ok);
     };
-  },(1600+k*220)*(kid()?1.4:1));
+  },p.visMs);
 };
 ROUND.raekke=function(){
-  var L=ses.level,n=L<=5?3:4,len=L+2;
+  var p=raekkeParams(ses.level),n=p.n,len=p.len;
   var G=makeGrid(n),msg=el('p','','Se godt efter …');
-  var seq=[],prev=-1;for(var i=0;i<len;i++){var x;do{x=rnd(n*n)}while(x===prev);seq.push(x);prev=x}
+  var seq=raekkeSekvens(n,len);ses.svar=seq.slice();
   $('spil').appendChild(msg);$('spil').appendChild(G.g);
   seq.forEach(function(ci,i){
     later(function(){G.cells[ci].classList.add('on')},700+i*650);
@@ -452,12 +476,26 @@ ROUND.raekke=function(){
     function lock(){G.cells.forEach(function(c){c.disabled=true})}
   },700+len*650+200);
 };
-function pickWord(){
-  var w=who(),T=LEN[w],r=T[ses.level-1]||T[T.length-1];
-  var all=(w==='lille'?WORDS_BARN:w==='stor'?WORDS_BARN.concat(WORDS):WORDS).filter(function(o){return o.w.length>=r[0]&&o.w.length<=r[1]});
-  var pool=all.filter(function(o){return !ses.used[o.w]});
-  if(!pool.length){ses.used={};pool=all}
-  var o=pool[rnd(pool.length)];ses.used[o.w]=1;return o;
+function ordliste(w){return w==='lille'?WORDS_BARN:w==='stor'?WORDS_BARN.concat(WORDS_MELLEM):WORDS}
+function vaelgOrd(st,w,L){
+  var T=LEN[w],r=T[L-1]||T[T.length-1];
+  var all=ordliste(w).filter(function(o){return o.w.length>=r[0]&&o.w.length<=r[1]});
+  if(!st.used)st.used={};
+  var pool=all.filter(function(o){return !st.used[o.w]});
+  if(!pool.length){st.used={};pool=all}
+  var o=pool[rnd(pool.length)];st.used[o.w]=1;return o;
+}
+function pickWord(){var o=vaelgOrd(ses,who(),ses.level);ses.svar=o.w;return o}
+function blandOrd(w){var l,t=0;do{l=shuffle(w.split(''));t++}while(l.join('')===w&&t<20);return l}
+function anagramOk(w,g){var key=sortKey(w);return g===w||(sortKey(g)===key&&(EXTRA.indexOf(g)>=0||WORDS.concat(WORDS_BARN,WORDS_MELLEM).some(function(x){return x.w===g})))}
+function findordOpgave(w,L){
+  var n=w.length,hide=Math.ceil(n/2);
+  var idx=shuffle(w.split('').map(function(_,i){return i})).slice(0,hide),fixed=[];
+  for(var i=0;i<n;i++)fixed[i]=idx.indexOf(i)<0;
+  var bank=idx.map(function(i){return w[i]});
+  var decoys=L>=3?3:2,guard=0;
+  while(decoys>0&&guard++<50){var ch=ALFA[rnd(ALFA.length)];if(bank.indexOf(ch)<0){bank.push(ch);decoys--}}
+  return {fixed:fixed,bank:shuffle(bank)};
 }
 function wordRound(o,fixed,bankLetters,accept){
   var word=o.w,n=word.length;
@@ -493,19 +531,12 @@ function wordRound(o,fixed,bankLetters,accept){
   $('spilFod').appendChild(giveUp);
 }
 ROUND.anagram=function(){
-  var o=pickWord(),w=o.w,letters,tries=0;
-  do{letters=shuffle(w.split(''));tries++}while(letters.join('')===w&&tries<20);
-  var key=sortKey(w);
-  wordRound(o,[],letters,function(g){return g===w||(sortKey(g)===key&&(EXTRA.indexOf(g)>=0||WORDS.concat(WORDS_BARN).some(function(x){return x.w===g})))});
+  var o=pickWord(),w=o.w;
+  wordRound(o,[],blandOrd(w),function(g){return anagramOk(w,g)});
 };
 ROUND.findord=function(){
-  var o=pickWord(),w=o.w,n=w.length,hide=Math.ceil(n/2);
-  var idx=shuffle(w.split('').map(function(_,i){return i})).slice(0,hide),fixed=[];
-  for(var i=0;i<n;i++)fixed[i]=idx.indexOf(i)<0;
-  var bank=idx.map(function(i){return w[i]});
-  var decoys=ses.level>=3?3:2,guard=0;
-  while(decoys>0&&guard++<50){var ch=ALFA[rnd(ALFA.length)];if(bank.indexOf(ch)<0){bank.push(ch);decoys--}}
-  wordRound(o,fixed,shuffle(bank),function(g){return g===w});
+  var o=pickWord(),w=o.w,f=findordOpgave(w,ses.level);
+  wordRound(o,f.fixed,f.bank,function(g){return g===w});
 };
 
 function ri(a,b){return a+rnd(b-a+1)}
@@ -560,15 +591,18 @@ function mkDeck(A,L){
   for(var t=Math.max(1,L-2);t<=L;t++)A[t-1].forEach(function(f){(t>=L-1?top:low).push(f)});
   return shuffle(top).concat(shuffle(low));
 }
-function seqDeck(L){return mkDeck(who()==='lille'?T_LILLE:who()==='stor'?T_STOR:T,L)}
+function seqSet(w){return w==='lille'?T_LILLE:w==='stor'?T_STOR:T}
+function regSet(w){return w==='lille'?R_LILLE:w==='stor'?R_STOR:R}
+function traek(st,A,L){
+  if(!st.deck||!st.deck.length){st.deck=mkDeck(A,L);if(st.deck.length>1&&st.deck[0]===st.last)st.deck.push(st.deck.shift())}
+  st.last=st.deck.shift();return st.last;
+}
+function talraekkeSvar(o){var ans=o[o.length-1],prev=o[o.length-2],d=ans-prev;return distract(ans,[prev+(prev-o[o.length-3]),ans+d,ans-Math.sign(d||1)*2])}
 ROUND.talraekke=function(){
-  if(!ses.deck||!ses.deck.length){ses.deck=seqDeck(ses.level);if(ses.deck.length>1&&ses.deck[0]===ses.last)ses.deck.push(ses.deck.shift())}
-  ses.last=ses.deck.shift();
-  var o=ses.last(),ans=o[o.length-1],prev=o[o.length-2],row=el('div','seq');
+  var o=traek(ses,seqSet(who()),ses.level)(),ans=o[o.length-1],row=el('div','seq');ses.svar=ans;
   o.slice(0,-1).forEach(function(v){row.appendChild(el('div','',fmt(v)))});
   row.appendChild(el('div','q','?'));
-  var d=ans-prev;
-  choiceRound(row,ans,distract(ans,[prev+(prev-o[o.length-3]),ans+d,ans-Math.sign(d||1)*2]),'Find mønstret, og vælg det næste tal.');
+  choiceRound(row,ans,talraekkeSvar(o),'Find mønstret, og vælg det næste tal.');
 };
 function P(a,b){return [a+' + '+b,a+b,[a+b+10,a+b-10]]}
 function M(a,b){return [a+' − '+b,a-b,[a-b+10,a-b-10]]}
@@ -597,45 +631,48 @@ var R_LILLE=[
   [function(){return P(ri(1,5)*10,ri(1,4)*10)},function(){return M(ri(4,9)*10,ri(1,3)*10)},function(){return P(ri(11,69),ri(1,3)*10)}],
   [function(){var a1=ri(1,6),a0=ri(1,7);return P(a1*10+a0,ri(1,8-a1)*10+ri(1,9-a0))},function(){var a1=ri(3,9),a0=ri(2,9);return M(a1*10+a0,ri(1,a1-1)*10+ri(1,a0))},function(){var a=ri(11,25);return P(a,a)}],
   [function(){return X(ri(1,10),[2,5,10][rnd(3)])},function(){return X(2,ri(11,25))}],
-  [function(){return P(ri(12,49),ri(11,49))},function(){var c=ri(40,99);return M(c,ri(11,c-5))},function(){return X(ri(1,10),ri(3,4))}]
+  [function(){return P(ri(12,49),ri(11,49))},function(){var c=ri(40,99);return M(c,ri(11,c-5))},function(){return X(ri(1,10),[2,5,10][rnd(3)])}]
 ];
 var R_STOR=[R[0],[tab(2,5),function(){var a=ri(11,45);return P(a,a)}],R[1],[tab(6,9),tab(3,9)],[function(){return D(ri(2,10),ri(2,9))},R[2][2]],R[3],R[4],R[5]];
 ROUND.hoved=function(){
-  if(!ses.deck||!ses.deck.length){ses.deck=mkDeck(who()==='lille'?R_LILLE:who()==='stor'?R_STOR:R,ses.level);if(ses.deck.length>1&&ses.deck[0]===ses.last)ses.deck.push(ses.deck.shift())}
-  ses.last=ses.deck.shift();
-  var q=ses.last(),ex=el('div','expr',q[0]);
+  var q=traek(ses,regSet(who()),ses.level)(),ex=el('div','expr',q[0]);ses.svar=q[1];
   if(q[0].length>11)ex.style.fontSize='32px';
   choiceRound(ex,q[1],distract(q[1],q[2]),'Vælg det rigtige resultat.');
 };
+function sdOk(g,N,bh,bw,i,v){
+  var r=Math.floor(i/N),c=i%N,k,rr,cc;
+  for(k=0;k<N;k++)if(g[r*N+k]===v||g[k*N+c]===v)return false;
+  var r0=r-r%bh,c0=c-c%bw;
+  for(rr=r0;rr<r0+bh;rr++)for(cc=c0;cc<c0+bw;cc++)if(g[rr*N+cc]===v)return false;
+  return true;
+}
+function antalLoesninger(puz,N,bh,bw,limit){
+  var g=puz.slice();limit=limit||2;
+  function count(){
+    var i=g.indexOf(0);if(i<0)return 1;var total=0;
+    for(var v=1;v<=N&&total<limit;v++)if(sdOk(g,N,bh,bw,i,v)){g[i]=v;total+=count();g[i]=0}
+    return total;
+  }
+  return count();
+}
 function genSudoku(N,bh,bw,givens){
   var sol=[],i;for(i=0;i<N*N;i++)sol.push(0);
-  function okAt(g,i,v){
-    var r=Math.floor(i/N),c=i%N,k,rr,cc;
-    for(k=0;k<N;k++)if(g[r*N+k]===v||g[k*N+c]===v)return false;
-    var r0=r-r%bh,c0=c-c%bw;
-    for(rr=r0;rr<r0+bh;rr++)for(cc=c0;cc<c0+bw;cc++)if(g[rr*N+cc]===v)return false;
-    return true;
-  }
   var digits=[];for(i=1;i<=N;i++)digits.push(i);
   function fill(i){
     if(i===N*N)return true;var ds=shuffle(digits);
-    for(var k=0;k<N;k++)if(okAt(sol,i,ds[k])){sol[i]=ds[k];if(fill(i+1))return true;sol[i]=0}
+    for(var k=0;k<N;k++)if(sdOk(sol,N,bh,bw,i,ds[k])){sol[i]=ds[k];if(fill(i+1))return true;sol[i]=0}
     return false;
   }
   fill(0);
-  function count(g,limit){
-    var i=g.indexOf(0);if(i<0)return 1;var total=0;
-    for(var v=1;v<=N&&total<limit;v++)if(okAt(g,i,v)){g[i]=v;total+=count(g,limit-total);g[i]=0}
-    return total;
-  }
   var puz=sol.slice(),left=N*N,order=shuffle(sol.map(function(_,i){return i}));
-  for(i=0;i<order.length&&left>givens;i++){var keep=puz[order[i]];puz[order[i]]=0;if(count(puz,2)!==1)puz[order[i]]=keep;else left--}
+  for(i=0;i<order.length&&left>givens;i++){var keep=puz[order[i]];puz[order[i]]=0;if(antalLoesninger(puz,N,bh,bw,2)!==1)puz[order[i]]=keep;else left--}
   return {sol:sol,puz:puz};
 }
+function gitterParams(L){var N=L<=4?4:6;return {N:N,bh:2,bw:N===4?2:3,giv:N===4?[10,8,7,6][L-1]:[20,17,15,13][L-5]}}
 ROUND.gitter=function(){
-  var L=ses.level,N=L<=4?4:6,bh=2,bw=N===4?2:3;
-  var giv=N===4?[10,8,7,6][L-1]:[20,17,15,13][L-5];
-  var P=genSudoku(N,bh,bw,giv),cur=P.puz.slice(),cells=[],sel=-1,locked=false;
+  var gp=gitterParams(ses.level),N=gp.N,bh=gp.bh,bw=gp.bw;
+  var P=genSudoku(N,bh,bw,gp.giv),cur=P.puz.slice(),cells=[],sel=-1,locked=false;
+  ses.svar=P.sol.slice();
   var msg=el('p','','Hvert tal 1–'+N+' skal stå præcis én gang i hver række, kolonne og boks.');
   var g=el('div','sg'),boxes=[],nb=N/bw;g.style.gridTemplateColumns='repeat('+nb+',minmax(0,1fr))';
   for(var b=0;b<(N/bh)*nb;b++){var bx=el('div','sb');bx.style.gridTemplateColumns='repeat('+bw+',minmax(0,1fr))';boxes.push(bx);g.appendChild(bx)}
@@ -698,6 +735,25 @@ function renderFremgang(){
   });
 }
 
+if(/[?&]test\b/.test(location.search)){
+  window.__klarTest={
+    GAMES:GAMES,KMAX:KMAX,LEN:LEN,
+    startNiveau:startNiveau,nytNiveau:nytNiveau,
+    moensterParams:moensterParams,raekkeParams:raekkeParams,raekkeSekvens:raekkeSekvens,
+    ordliste:function(w){return ordliste(w).map(function(o){return {w:o.w,k:o.k}})},
+    vaelgOrd:function(w,L,n){var st={},o=[];for(var i=0;i<n;i++)o.push(vaelgOrd(st,w,L).w);return o},
+    blandOrd:blandOrd,anagramOk:anagramOk,findordOpgave:findordOpgave,
+    serie:function(kind,w,L,n){
+      var A=kind==='tal'?seqSet(w):regSet(w),st={},o=[],flat=[];
+      A.forEach(function(t){t.forEach(function(f){if(flat.indexOf(f)<0)flat.push(f)})});
+      for(var i=0;i<n;i++){var f=traek(st,A,L),d=f();o.push({type:flat.indexOf(f),tiers:A.map(function(t,j){return t.indexOf(f)>=0?j+1:0}).filter(Boolean),data:d,svar:kind==='tal'?talraekkeSvar(d):distract(d[1],d[2])})}
+      return o;
+    },
+    gitterParams:gitterParams,genSudoku:genSudoku,antalLoesninger:antalLoesninger,
+    svar:function(){return ses?ses.svar:null},
+    lager:function(){return JSON.parse(JSON.stringify(S))}
+  };
+}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 window.addEventListener('hashchange',route);
 route();
