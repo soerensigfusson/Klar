@@ -135,3 +135,15 @@ def test_ak33_tema(app, tema, farve):
     app.page.emulate_media(color_scheme=tema)
     app.aaben(lager=app.profil())
     assert app.page.evaluate("getComputedStyle(document.body).backgroundColor") == farve
+
+
+def test_ordbog_virker_offline(kopi, sw_side):
+    """Ordbog AK 10: ordbogen er en del af appen og virker uden net."""
+    mappe, url = kopi
+    ctx, pg, _ = sw_side
+    pg.goto(url + "/index.html")
+    vent_paa_sw(pg)
+    ctx.set_offline(True)
+    pg.goto(url + "/index.html?test")
+    assert pg.evaluate("window.__klarTest.erOrdbogsord('GIK') && window.__klarTest.erOrdbogsord('HUSE')")
+    assert pg.evaluate("window.__klarTest.gyldigtSkridt('FIK','GIK','voksen')")

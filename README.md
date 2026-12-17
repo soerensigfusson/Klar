@@ -23,3 +23,15 @@ pytest tests
 Testene starter selv en lokal webserver og kører appen i telefonstørrelse med fast dato og fast tilfældighed. Åbnes appen med `?test` i adressen, gør den sine interne funktioner tilgængelige for testene; uden `?test` lægges intet frem.
 
 Husk at tælle cache-navnet i `sw.js` op ved hver udgivelse.
+
+## Ordbog
+
+Ordkæde og Anagram godkender ord fra en indbygget dansk ordbog, udtrukket af Stavekontrolden (MPL 1.1). Se `ORDBOG-LICENS.md` for kilde og licens.
+
+Ordbogen ligger direkte i `index.html` og virker offline. Den genbygges med:
+
+```
+python tools/byg_ordbog.py
+```
+
+Scriptet henter ordbogen fra GitHub, bøjer ordene ud, sorterer egennavne og forkortelser fra og skriver resultatet ind i `index.html`.
