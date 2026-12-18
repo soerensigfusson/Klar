@@ -128,6 +128,8 @@ def test_ak16_alle_11_kan_spilles(app, who):
         assert app.page.inner_text("#resTal") == "1", spil
         assert app.page.inner_text("#resAf") == f"af {n} rigtige"
         app.page.click("#resHjem")
+        if app.vent("dag", timeout=1000):          # succes-spec AK 9: dagens træning er klaret
+            app.page.click("#dagHjem")
         assert app.vent("hjem")
     dag = app.lager()["days"]["2026-12-16"]
     assert sorted(dag["done"]) == sorted(spil_ids())

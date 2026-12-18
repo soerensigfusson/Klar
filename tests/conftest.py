@@ -33,6 +33,7 @@ def omraader():
     blok = re.search(r"var AREAS=(\[.*?\]);", _index()).group(1)
     return _j.loads(blok.replace("'", '"'))
 FAST_TID = "2026-12-16T20:30:00+01:00"  # onsdag aften
+TEMPO = 150  # ms før automatisk videre i testene (appen bruger 1200)
 
 # Erstatter Math.random med en forudsigelig generator (mulberry32).
 SEED_SCRIPT = """
@@ -94,6 +95,7 @@ class App:
         self.page = page
         self.base_url = base_url
         self.fejl = []
+        self.ur = False
         page.on("pageerror", lambda e: self.fejl.append(str(e)))
         page.on("console", lambda m: m.type == "error" and self.fejl.append(m.text))
 
@@ -112,6 +114,8 @@ class App:
                 "sessionStorage.setItem('klar.init','1')}}catch(e){}"
                 % json.dumps(json.dumps(lager))
             )
+        pg.add_init_script("window.__klarTempo = %d" % TEMPO)
+        self.ur = ur
         if ur:
             pg.clock.install(time=tid)
         elif tid:
@@ -151,7 +155,12 @@ class App:
         self.page.click(f".lib button[data-game={spil}]")
 
     def svar_runde(self, spil, rigtigt=True):
-        """Besvar den aktuelle runde rigtigt eller forkert."""
+        """Besvar den aktuelle runde rigtigt eller forkert, og gå videre."""
+        self.besvar(spil, rigtigt)
+        self.naeste()
+
+    def besvar(self, spil, rigtigt=True):
+        """Besvar den aktuelle runde uden at gå videre."""
         pg = self.page
         if spil == "hoved" and pg.locator(".numpad").count():
             svar = self.t("svar()")
@@ -243,7 +252,20 @@ class App:
             else:
                 forkert = next(i for i in range(9) if i != seq[0])
                 pg.locator(".cell").nth(forkert).click()
-        pg.click("text=Videre")
+
+    def naeste(self):
+        """Gå videre efter et svar: tryk "Videre", eller vent på den automatiske overgang."""
+        pg = self.page
+        foer = pg.text_content("#taeller")
+        if self.ur and not pg.locator("#spilFod .pill").count():
+            pg.clock.run_for(2000)
+        pg.wait_for_function(
+            """f => !document.getElementById('v-resultat').hidden
+                 || document.getElementById('taeller').textContent !== f
+                 || !!document.querySelector('#spilFod .pill')""", arg=foer, timeout=10000)
+        videre = pg.locator("#spilFod .pill")
+        if videre.count() and not self.synlig("resultat"):
+            videre.click()
 
     def spil_igennem(self, spil, rigtige=None):
         """Spil en hel øvelse. rigtige = antal rigtige runder (standard: alle)."""
@@ -253,7 +275,14 @@ class App:
             ok = rigtige is None or runde < rigtige
             self.svar_runde(spil, ok)
             runde += 1
+        self.vent_resultat()
         return runde
+
+    def vent_resultat(self):
+        """Vent til resultatskærmens optælling er færdig."""
+        self.page.wait_for_function(
+            "() => !document.getElementById('v-resultat').hidden && document.getElementById('resTal').dataset.faerdig === '1'",
+            timeout=10000)
 
 
 @pytest.fixture

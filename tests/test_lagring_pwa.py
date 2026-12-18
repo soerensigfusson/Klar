@@ -147,3 +147,21 @@ def test_ordbog_virker_offline(kopi, sw_side):
     pg.goto(url + "/index.html?test")
     assert pg.evaluate("window.__klarTest.erOrdbogsord('GIK') && window.__klarTest.erOrdbogsord('HUSE')")
     assert pg.evaluate("window.__klarTest.gyldigtSkridt('FIK','GIK','voksen')")
+
+
+def test_succes_virker_offline(kopi, sw_side):
+    """Succes AK 16: overlay, resultatskærm og lyd virker uden net."""
+    mappe, url = kopi
+    ctx, pg, _ = sw_side
+    pg.goto(url + "/index.html")
+    vent_paa_sw(pg)
+    ctx.set_offline(True)
+    pg.goto(url + "/index.html?test")
+    pg.click(".lib button[data-game=talraekke]")
+    svar = pg.evaluate("window.__klarTest.svar()")
+    knapper = pg.locator(".opts button")
+    for i, t in enumerate(knapper.all_inner_texts()):
+        if int(t.replace("−", "-")) == svar:
+            knapper.nth(i).click()
+            break
+    assert pg.evaluate("document.getElementById('ok').classList.contains('vis')")
