@@ -18,7 +18,8 @@
 <style>
 :root{--bg:#F3F1EC;--ink:#1E242B;--card:#FBFAF7;--line:#DEDBD3;--muted:#5A5E62;--accent:#3F5E7A;--onink:#B3B9BF;--inkline:#39414A;--tint:#D6E0EA}
 @media (prefers-color-scheme:dark){:root{--bg:#171B20;--ink:#ECEAE4;--card:#20262D;--line:#343C45;--muted:#A3A9AF;--accent:#8FB0CE;--onink:#5A5E62;--inkline:#CFCBC2;--tint:#2C3C4D}}
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation}
+button,#spil{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
